@@ -37,7 +37,7 @@ export default function Licensing({ data }: Props) {
   const catStyle = CATEGORY_STYLES[category] || CATEGORY_STYLES.permissive;
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       {data.summary && (
         <div className="border-l-2 border-accent-400 pl-3">
           <FormattedText text={data.summary} className="text-ink-300" />
@@ -59,7 +59,7 @@ export default function Licensing({ data }: Props) {
       </div>
 
       {/* Quick checks */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
         {data.sbom_available && (
           <div className="p-3 rounded-lg glass-subtle">
             <p className="text-[11px] text-ink-500 uppercase tracking-wider font-medium mb-1">SBOM Available</p>

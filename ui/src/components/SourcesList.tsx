@@ -28,13 +28,16 @@ export default function SourcesList({ sources }: Props) {
   const visible = expanded ? unique : unique.slice(0, COLLAPSED_COUNT);
 
   return (
-    <div className="pt-3 mt-1" style={{ borderTop: "1px solid rgba(255,255,255,0.4)" }}>
+    <div
+      className="mt-1 min-w-0 pt-3"
+      style={{ borderTop: "1px solid rgba(255,255,255,0.4)" }}
+    >
       <p className="text-[11px] text-ink-500 uppercase tracking-wider font-medium mb-2.5">
         Sources ({unique.length})
       </p>
 
       <div
-        className={`flex flex-wrap gap-1.5 ${
+        className={`flex min-w-0 flex-wrap gap-1.5 ${
           expanded && unique.length > 30 ? "max-h-52 overflow-y-auto pr-1" : ""
         }`}
       >

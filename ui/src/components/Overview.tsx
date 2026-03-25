@@ -11,7 +11,7 @@ function Field({ label, value }: { label: string; value?: string }) {
       <dt className="text-[11px] text-ink-500 uppercase tracking-wider font-medium mb-0.5">
         {label}
       </dt>
-      <dd className="text-sm text-ink-200 leading-relaxed">
+      <dd className="min-w-0 break-words text-sm leading-relaxed text-ink-200">
         <FormattedText text={value} />
       </dd>
     </div>
@@ -20,7 +20,7 @@ function Field({ label, value }: { label: string; value?: string }) {
 
 export default function Overview({ data }: Props) {
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       {data.summary && (
         <div className="border-l-2 border-accent-400 pl-3">
           <FormattedText text={data.summary} className="text-ink-300" />
@@ -36,7 +36,7 @@ export default function Overview({ data }: Props) {
         </div>
       )}
 
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-3">
+      <dl className="grid min-w-0 grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
         <Field label="Maintainers" value={data.maintainers} />
         <Field label="Stars / Downloads" value={data.stars_downloads} />
         <Field label="Current Version" value={data.current_version} />

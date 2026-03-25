@@ -170,7 +170,10 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen relative" style={{ backgroundColor: 'var(--color-background)' }}>
+    <div
+      className="relative min-h-screen overflow-x-hidden"
+      style={{ backgroundColor: "var(--color-background)" }}
+    >
       {/* Background image layer */}
       <div
         className="fixed inset-0 z-0 bg-cover bg-center bg-no-repeat"
@@ -198,7 +201,7 @@ export default function App() {
         }}
       />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 py-8">
+      <div className="relative z-10 mx-auto w-full min-w-0 max-w-7xl px-6 py-8">
         <Header />
 
         <div className="mt-10">

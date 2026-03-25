@@ -79,23 +79,27 @@ export default function ResultsDashboard({ categories, packageName, ecosystem, o
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.4 }}
-      className="mt-10"
+      className="mt-10 w-full min-w-0"
     >
       {/* Section header */}
-      <div className="flex items-center gap-3 mb-5">
-        <h2 className="font-display text-xl text-ink-100">{packageName}</h2>
-        {ecosystem && (
-          <span className="text-[11px] font-mono text-accent-400 bg-accent-400/10 px-2 py-0.5 rounded-md border border-accent-400/20">
-            {ecosystem}
+      <div className="mb-5 flex w-full min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <h2 className="font-display max-w-full break-words text-xl text-ink-100">
+            {packageName}
+          </h2>
+          {ecosystem && (
+            <span className="shrink-0 text-[11px] font-mono text-accent-400 bg-accent-400/10 px-2 py-0.5 rounded-md border border-accent-400/20">
+              {ecosystem}
+            </span>
+          )}
+          <span className="shrink-0 text-xs text-ink-500 font-mono">
+            {completedCount}/{TABS.length} categories
           </span>
-        )}
-        <span className="text-xs text-ink-500 font-mono">
-          {completedCount}/{TABS.length} categories
-        </span>
+        </div>
         {onNewSearch && (
           <button
             onClick={onNewSearch}
-            className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-medium text-ink-400 hover:text-ink-200 glass-subtle hover:bg-white/20 transition-all cursor-pointer"
+            className="flex shrink-0 items-center gap-1.5 self-start rounded-lg px-3 py-1.5 text-[12px] font-medium text-ink-400 transition-all hover:bg-white/20 hover:text-ink-200 glass-subtle cursor-pointer sm:self-auto"
           >
             <RotateCcw className="w-3 h-3" />
             New Search
@@ -103,43 +107,54 @@ export default function ResultsDashboard({ categories, packageName, ecosystem, o
         )}
       </div>
 
-      {/* Tab bar */}
-      <div className="flex gap-1 mb-0" style={{ borderBottom: '1px solid rgba(255,255,255,0.4)' }}>
-        {TABS.map((tab) => {
-          const state = categories[tab.key];
-          const Icon = tab.icon;
-          const isActive = activeTab === tab.key;
-          const isReady =
-            state.status === "completed" || state.status === "in_progress";
+      <div className="flex w-full min-w-0 flex-col lg:flex-row lg:items-stretch">
+        {/* Tab bar: scroll horizontally on small screens; vertical rail on lg */}
+        <nav
+          aria-label="Report sections"
+          className="mb-0 flex min-w-0 gap-1 overflow-x-auto overflow-y-hidden border-b border-white/40 pb-1 [scrollbar-width:thin] lg:mb-0 lg:w-56 lg:shrink-0 lg:flex-col lg:overflow-x-visible lg:overflow-y-auto lg:border-b-0 lg:border-r lg:border-white/40 lg:pb-2 lg:pr-3"
+        >
+          {TABS.map((tab) => {
+            const state = categories[tab.key];
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.key;
+            const isReady =
+              state.status === "completed" || state.status === "in_progress";
 
-          return (
-            <button
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
-              className={`
-                group relative flex items-center gap-2 px-4 py-3 text-sm font-medium
-                transition-all rounded-t-lg cursor-pointer
-                ${
-                  isActive
-                    ? "glass text-ink-100 -mb-px !border-b-transparent !rounded-b-none"
-                    : isReady
-                    ? "text-ink-400 hover:text-ink-200 hover:bg-white/20"
-                    : "text-ink-500 hover:text-ink-400 hover:bg-white/10"
-                }
-              `}
-            >
-              <Icon className="w-4 h-4 shrink-0" />
-              <span className="hidden sm:inline whitespace-nowrap">
-                {CATEGORY_LABELS[tab.key]}
-              </span>
-              <StatusDot status={state.status} />
-            </button>
-          );
-        })}
-      </div>
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setActiveTab(tab.key)}
+                className={`
+                  group relative flex shrink-0 cursor-pointer items-center gap-2 rounded-t-lg px-3 py-2.5 text-left text-sm font-medium transition-all
+                  sm:px-4 sm:py-3
+                  lg:w-full lg:shrink-0 lg:rounded-l-xl lg:rounded-r-none lg:py-2.5
+                  max-lg:whitespace-nowrap
+                  ${
+                    isActive
+                      ? "glass text-ink-100 max-lg:-mb-px max-lg:!rounded-b-none max-lg:!border-b-transparent lg:z-[1] lg:shadow-sm"
+                      : isReady
+                      ? "text-ink-400 hover:bg-white/20 hover:text-ink-200 lg:rounded-l-xl lg:rounded-r-none"
+                      : "text-ink-500 hover:bg-white/10 hover:text-ink-400 lg:rounded-l-xl lg:rounded-r-none"
+                  }
+                `}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span className="min-w-0 flex-1 leading-snug lg:whitespace-normal">
+                  {CATEGORY_LABELS[tab.key]}
+                </span>
+                <span className="shrink-0">
+                  <StatusDot status={state.status} />
+                </span>
+              </button>
+            );
+          })}
+        </nav>
 
-      {/* Tab content */}
-      <div className="glass !rounded-t-none !rounded-b-2xl rounded-tr-2xl overflow-hidden min-h-[300px] !border-t-0">
+        {/* Tab content */}
+        <div
+          className="glass min-h-[300px] min-w-0 flex-1 overflow-hidden rounded-2xl max-lg:!rounded-t-none max-lg:rounded-tr-2xl max-lg:!border-t-0 lg:!rounded-l-none lg:!rounded-r-2xl lg:!rounded-bl-2xl lg:!rounded-tl-none lg:!border-l-0"
+        >
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
@@ -164,6 +179,7 @@ export default function ResultsDashboard({ categories, packageName, ecosystem, o
             </CategoryCard>
           </motion.div>
         </AnimatePresence>
+        </div>
       </div>
     </motion.div>
   );

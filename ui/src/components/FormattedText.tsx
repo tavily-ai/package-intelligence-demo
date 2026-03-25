@@ -40,7 +40,7 @@ function formatInline(text: string): React.ReactNode[] {
       parts.push(
         <code
           key={match.index}
-          className="text-[13px] font-mono px-1 py-0.5 rounded bg-white/10 text-accent-400"
+          className="break-all rounded bg-white/10 px-1 py-0.5 font-mono text-[13px] text-accent-400"
         >
           {match[4]}
         </code>
@@ -78,7 +78,7 @@ export default function FormattedText({ text, className = "" }: Props) {
   const paragraphs = text.split(/\n\s*\n/).filter(Boolean);
 
   return (
-    <div className={`space-y-2.5 ${className}`}>
+    <div className={`min-w-0 space-y-2.5 break-words ${className}`}>
       {paragraphs.map((para, pi) => {
         const lines = para.split("\n").filter(Boolean);
 

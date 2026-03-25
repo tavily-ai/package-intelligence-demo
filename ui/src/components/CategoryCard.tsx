@@ -61,7 +61,11 @@ export default function CategoryCard({
       )}
 
       {/* Card body */}
-      <div className={embedded ? "px-6 py-5" : "px-5 py-4"}>
+      <div
+        className={
+          embedded ? "min-w-0 overflow-x-hidden px-6 py-5" : "px-5 py-4"
+        }
+      >
         {isLoading && (
           <div className="space-y-3">
             <div className="h-4 w-3/4 rounded animate-shimmer" />
@@ -77,7 +81,11 @@ export default function CategoryCard({
 
       {/* Sources */}
       {state.sources.length > 0 && state.status === "completed" && (
-        <div className={embedded ? "px-6 pb-5" : "px-5 pb-4"}>
+        <div
+          className={
+            embedded ? "min-w-0 overflow-x-hidden px-6 pb-5" : "px-5 pb-4"
+          }
+        >
           <SourcesList sources={state.sources} />
         </div>
       )}
