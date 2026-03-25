@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Package, Layers, X } from "lucide-react";
+import { Package, Layers, X, Sparkles } from "lucide-react";
 
 const ECOSYSTEMS = [
   "",
@@ -11,6 +11,14 @@ const ECOSYSTEMS = [
   "Maven",
   "RubyGems",
   "NuGet",
+];
+
+const EXAMPLES: { name: string; ecosystem: string; label?: string }[] = [
+  { name: "zod", ecosystem: "npm" },
+  { name: "LangChain", ecosystem: "PyPI" },
+  { name: "left-pad", ecosystem: "npm", label: "left-pad" },
+  { name: "tokio", ecosystem: "crates.io" },
+  { name: "FastAPI", ecosystem: "PyPI" },
 ];
 
 interface Props {
@@ -28,6 +36,12 @@ export default function SearchForm({ onSearch, isLoading, onCancel }: Props) {
     if (packageName.trim()) {
       onSearch(packageName.trim(), ecosystem);
     }
+  };
+
+  const handleExample = (ex: (typeof EXAMPLES)[0]) => {
+    setPackageName(ex.name);
+    setEcosystem(ex.ecosystem);
+    onSearch(ex.name, ex.ecosystem);
   };
 
   return (
@@ -94,6 +108,27 @@ export default function SearchForm({ onSearch, isLoading, onCancel }: Props) {
           </button>
         )}
       </div>
+
+      {/* Example queries */}
+      {!isLoading && (
+        <div className="flex items-center gap-2 mt-3 flex-wrap">
+          <span className="flex items-center gap-1.5 text-[11px] text-ink-500 font-medium uppercase tracking-wider">
+            <Sparkles className="w-3 h-3" />
+            Try
+          </span>
+          {EXAMPLES.map((ex) => (
+            <button
+              key={ex.name}
+              type="button"
+              onClick={() => handleExample(ex)}
+              className="px-2.5 py-1 rounded-lg text-[12px] font-mono text-ink-400 hover:text-ink-200 glass-subtle hover:bg-white/20 transition-all cursor-pointer"
+            >
+              {ex.label || ex.name}
+              <span className="text-ink-600 ml-1 text-[10px]">{ex.ecosystem}</span>
+            </button>
+          ))}
+        </div>
+      )}
     </motion.form>
   );
 }

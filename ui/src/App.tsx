@@ -160,6 +160,15 @@ export default function App() {
     setIsResearching(false);
   }, []);
 
+  const handleReset = useCallback(() => {
+    abortRef.current?.abort();
+    setIsResearching(false);
+    setCategories(initialCategoriesState());
+    setPackageName("");
+    setEcosystem("");
+    setHasResults(false);
+  }, []);
+
   return (
     <div className="min-h-screen relative" style={{ backgroundColor: 'var(--color-background)' }}>
       {/* Background image layer */}
@@ -217,9 +226,26 @@ export default function App() {
               categories={categories}
               packageName={packageName}
               ecosystem={ecosystem}
+              onNewSearch={handleReset}
             />
           )}
         </AnimatePresence>
+
+        {/* Powered by Tavily */}
+        <div className="mt-12 mb-4 text-center">
+          <span className="text-[11px] text-ink-600 font-medium tracking-wide">
+            Powered by{" "}
+            <a
+              href="https://tavily.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-ink-500 hover:text-accent-400 transition-colors font-semibold"
+            >
+              Tavily
+            </a>
+            {" "}Research API
+          </span>
+        </div>
       </div>
     </div>
   );

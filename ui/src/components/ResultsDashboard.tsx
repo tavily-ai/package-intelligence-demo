@@ -9,6 +9,7 @@ import {
   Check,
   AlertCircle,
   Loader2,
+  RotateCcw,
 } from "lucide-react";
 import { CategoriesState, CategoryKey, CATEGORY_LABELS } from "../types";
 import CategoryCard from "./CategoryCard";
@@ -22,6 +23,7 @@ interface Props {
   categories: CategoriesState;
   packageName: string;
   ecosystem: string;
+  onNewSearch?: () => void;
 }
 
 const TABS: {
@@ -46,7 +48,7 @@ function StatusDot({ status }: { status: string }) {
   return <div className="w-1.5 h-1.5 rounded-full bg-ink-700" />;
 }
 
-export default function ResultsDashboard({ categories, packageName, ecosystem }: Props) {
+export default function ResultsDashboard({ categories, packageName, ecosystem, onNewSearch }: Props) {
   const [activeTab, setActiveTab] = useState<CategoryKey>("overview");
   const prevCompletedRef = useRef<Set<CategoryKey>>(new Set());
 
@@ -87,6 +89,15 @@ export default function ResultsDashboard({ categories, packageName, ecosystem }:
         <span className="text-xs text-ink-500 font-mono">
           {completedCount}/5 categories
         </span>
+        {onNewSearch && (
+          <button
+            onClick={onNewSearch}
+            className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-medium text-ink-400 hover:text-ink-200 glass-subtle hover:bg-white/20 transition-all cursor-pointer"
+          >
+            <RotateCcw className="w-3 h-3" />
+            New Search
+          </button>
+        )}
       </div>
 
       {/* Tab bar */}
