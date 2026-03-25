@@ -1,6 +1,6 @@
 # Library Intelligence Report
 
-An AI-powered open-source library research tool built with [Tavily](https://tavily.com). Enter a package name and get a structured intelligence report streamed in real time — covering overview & maturity, security, maintenance health, alternatives, and community sentiment.
+An AI-powered open-source library research tool built with [Tavily](https://tavily.com). Enter a package name and get a structured intelligence report streamed in real time — covering overview & maturity, security, maintenance health, alternatives, community sentiment, and licensing & compliance.
 
 ## Getting Started
 
@@ -19,13 +19,17 @@ TAVILY_API_KEY=tvly-your-key-here
 ### 2. Start the backend
 
 ```bash
-python -m venv venv
-source venv/bin/activate   # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-python -m backend.app
+uv sync
+uv run backend/app.py
 ```
 
-The API server starts at **http://localhost:8000**.
+If you don't have uv, you can install it with:
+
+```bash
+curl -fsSL https://astral.sh/uv/install.sh | bash
+```
+
+The API server starts at **<http://localhost:8000>**.
 
 ### 3. Start the frontend
 
@@ -33,15 +37,15 @@ In a separate terminal:
 
 ```bash
 cd ui
-npm install
-npm run dev
+bun install
+bun run dev
 ```
 
-The UI opens at **http://localhost:5173**.
+The UI opens at **<http://localhost:5173>**.
 
 ## Usage
 
-1. Open **http://localhost:5173** in your browser.
+1. Open **<http://localhost:5173>** in your browser.
 2. Enter a package name (and optional ecosystem like npm, PyPI, crates.io).
 3. Results stream in across five research categories:
    - **Overview & Maturity** — description, maintainers, stars/downloads, release cadence, license, funding
@@ -49,6 +53,7 @@ The UI opens at **http://localhost:5173**.
    - **Maintenance & Health** — commit activity, issue response time, bus factor, deprecation signals
    - **Alternatives & Comparison** — competing libraries, benchmarks, feature gaps
    - **Community & Adoption** — developer sentiment, migration stories, complaints, notable users
+   - **Licensing & Compliance** — license type, dual-licensing, commercial use, SBOM, CLA, enterprise support
 
 ## Example Queries
 
