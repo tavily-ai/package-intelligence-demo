@@ -11,6 +11,7 @@ import {
   AlertCircle,
   Loader2,
   RotateCcw,
+  ExternalLink,
 } from "lucide-react";
 import { CategoriesState, CategoryKey, CATEGORY_LABELS } from "../types";
 import CategoryCard from "./CategoryCard";
@@ -40,6 +41,10 @@ const TABS: {
   { key: "community", icon: Users, component: Community },
   { key: "licensing", icon: Scale, component: Licensing },
 ];
+
+function isHttpUrl(s: string) {
+  return /^https?:\/\//i.test(s.trim());
+}
 
 function StatusDot({ status }: { status: string }) {
   if (status === "completed")
@@ -88,6 +93,17 @@ export default function ResultsDashboard({ categories, packageName, ecosystem, o
   const activeState = categories[activeTab];
   const ActiveComp = TABS.find((t) => t.key === activeTab)!.component;
 
+  const overviewData = (categories.overview?.data || {}) as Record<string, unknown>;
+  const repoRaw =
+    typeof overviewData.repo_url === "string" ? overviewData.repo_url.trim() : "";
+  const registryRaw =
+    typeof overviewData.registry_url === "string"
+      ? overviewData.registry_url.trim()
+      : "";
+  const headerRepoUrl = repoRaw && isHttpUrl(repoRaw) ? repoRaw : "";
+  const headerRegistryUrl =
+    registryRaw && isHttpUrl(registryRaw) ? registryRaw : "";
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -97,10 +113,37 @@ export default function ResultsDashboard({ categories, packageName, ecosystem, o
     >
       {/* Section header */}
       <div className="mb-5 flex w-full min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
           <h2 className="font-display max-w-full break-words text-xl text-ink-100">
-            {packageName}
+            {headerRepoUrl ? (
+              <a
+                href={headerRepoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex max-w-full items-center gap-1.5 break-words text-inherit transition-colors hover:text-accent-400 hover:underline"
+                aria-label={`${packageName} (opens repository in a new tab)`}
+              >
+                <span className="break-words">{packageName}</span>
+                <ExternalLink
+                  className="h-4 w-4 shrink-0 text-accent-400/90 opacity-90"
+                  aria-hidden
+                />
+              </a>
+            ) : (
+              packageName
+            )}
           </h2>
+          {headerRegistryUrl && (
+            <a
+              href={headerRegistryUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex shrink-0 items-center gap-0.5 text-[13px] font-normal text-accent-400 hover:underline"
+            >
+              Package registry
+              <ExternalLink className="h-3 w-3 opacity-80" aria-hidden />
+            </a>
+          )}
           {ecosystem && (
             <span className="shrink-0 text-[11px] font-mono text-accent-400 bg-accent-400/10 px-2 py-0.5 rounded-md border border-accent-400/20">
               {ecosystem}

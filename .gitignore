@@ -14,6 +14,7 @@ node_modules/
 
 # Debug logs
 logs/
+screenshots/
 
 # OS
 .DS_Store

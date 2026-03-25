@@ -26,7 +26,9 @@ def get_research_tasks(
             "query": (
                 f"As of {today}, provide a comprehensive overview of the open-source library or package "
                 f"called {package_name}{eco}. Include: what it does and its core use case, "
-                f"the GitHub repository URL and project homepage/docs URL, "
+                f"the GitHub repository URL, a direct URL to the package on its registry "
+                f"(npmjs.com/package/..., pypi.org/project/..., crates.io/crates/..., etc.), "
+                f"and project homepage/docs URL, "
                 f"who maintains it (individual or organization), GitHub stars count, "
                 f"weekly or monthly download count from the package registry, "
                 f"release cadence (how often new versions ship), current stable version, "
@@ -46,6 +48,10 @@ def get_research_tasks(
                     "repo_url": {
                         "type": "string",
                         "description": "GitHub or GitLab repository URL (e.g. 'https://github.com/org/repo')",
+                    },
+                    "registry_url": {
+                        "type": "string",
+                        "description": "Canonical package page on the registry: npm (https://www.npmjs.com/package/name), PyPI (https://pypi.org/project/name/), crates.io, RubyGems, NuGet, etc. Empty string if unknown.",
                     },
                     "homepage_url": {
                         "type": "string",

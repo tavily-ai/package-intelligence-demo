@@ -18,6 +18,33 @@ function Field({ label, value }: { label: string; value?: string }) {
   );
 }
 
+function HttpLinkField({ label, href }: { label: string; href?: string }) {
+  const trimmed = href?.trim();
+  if (!trimmed) return null;
+  const isHttp = /^https?:\/\//i.test(trimmed);
+  return (
+    <div className="sm:col-span-2">
+      <dt className="text-[11px] text-ink-500 uppercase tracking-wider font-medium mb-0.5">
+        {label}
+      </dt>
+      <dd className="min-w-0 break-all text-sm leading-relaxed">
+        {isHttp ? (
+          <a
+            href={trimmed}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-accent-400 hover:underline"
+          >
+            {trimmed}
+          </a>
+        ) : (
+          <FormattedText text={trimmed} className="text-ink-200" />
+        )}
+      </dd>
+    </div>
+  );
+}
+
 export default function Overview({ data }: Props) {
   return (
     <div className="min-w-0 space-y-4">
@@ -37,6 +64,8 @@ export default function Overview({ data }: Props) {
       )}
 
       <dl className="grid min-w-0 grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+        <HttpLinkField label="Repository" href={data.repo_url} />
+        <HttpLinkField label="Package registry" href={data.registry_url} />
         <Field label="Maintainers" value={data.maintainers} />
         <Field label="Stars / Downloads" value={data.stars_downloads} />
         <Field label="Current Version" value={data.current_version} />

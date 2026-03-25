@@ -19,6 +19,7 @@ class OverviewData(BaseModel):
     tagline: Optional[str] = None
     description: Optional[str] = None
     repo_url: Optional[str] = None
+    registry_url: Optional[str] = None
     homepage_url: Optional[str] = None
     maintainers: Optional[str] = None
     github_stars: Optional[str] = None
