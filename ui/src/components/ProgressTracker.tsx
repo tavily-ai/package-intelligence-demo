@@ -5,6 +5,7 @@ import {
   Wrench,
   ArrowLeftRight,
   Users,
+  Scale,
   Check,
   AlertCircle,
   Loader2,
@@ -23,6 +24,7 @@ const ICONS: Record<CategoryKey, React.ElementType> = {
   maintenance: Wrench,
   alternatives: ArrowLeftRight,
   community: Users,
+  licensing: Scale,
 };
 
 function StatusIcon({ status }: { status: CategoryStatus }) {
@@ -57,7 +59,7 @@ export default function ProgressTracker({ categories, packageName }: Props) {
         </span>
       </div>
 
-      <div className="grid grid-cols-5 gap-2">
+      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
         {CATEGORY_ORDER.map((key, i) => {
           const cat = categories[key];
           const Icon = ICONS[key];

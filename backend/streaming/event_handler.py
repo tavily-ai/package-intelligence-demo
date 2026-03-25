@@ -63,7 +63,9 @@ def process_stream_event(
                 if isinstance(value, str):
                     accumulated_content[key] += value
                 else:
-                    accumulated_content[key] = str(value)
+                    # Arrays/objects arrive as native Python types from Tavily;
+                    # serialize to JSON so the accumulator stays valid JSON-parseable.
+                    accumulated_content[key] += json.dumps(value, ensure_ascii=False)
 
     # --- final sources list ---
     if "sources" in delta:

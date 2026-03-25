@@ -1,4 +1,4 @@
-import { ShieldCheck, ShieldX, ShieldQuestion, AlertTriangle } from "lucide-react";
+import { ShieldCheck, ShieldX, ShieldQuestion, AlertTriangle, ExternalLink } from "lucide-react";
 import FormattedText from "./FormattedText";
 import InfoBlock from "./InfoBlock";
 
@@ -10,6 +10,8 @@ interface CVE {
   id: string;
   severity: string;
   description: string;
+  url?: string;
+  patched_in?: string;
 }
 
 interface Practice {
@@ -25,15 +27,15 @@ const SEVERITY_STYLES: Record<string, { bg: string; text: string; border: string
   low:      { bg: "bg-blue-500/15", text: "text-blue-400", border: "border-blue-400/30" },
 };
 
-function parseCVEs(raw: any): CVE[] | null {
-  if (Array.isArray(raw)) return raw;
-  if (typeof raw === "string") {
-    try { const parsed = JSON.parse(raw); if (Array.isArray(parsed)) return parsed; } catch {}
-  }
-  return null;
-}
+const RISK_STYLES: Record<string, { bg: string; text: string; border: string; label: string }> = {
+  low:      { bg: "bg-emerald-500/15", text: "text-emerald-400", border: "border-emerald-400/30", label: "Low Risk" },
+  moderate: { bg: "bg-blue-500/15", text: "text-blue-400", border: "border-blue-400/30", label: "Moderate Risk" },
+  elevated: { bg: "bg-yellow-500/15", text: "text-yellow-400", border: "border-yellow-400/30", label: "Elevated Risk" },
+  high:     { bg: "bg-orange-500/15", text: "text-orange-400", border: "border-orange-400/30", label: "High Risk" },
+  critical: { bg: "bg-red-500/15", text: "text-red-400", border: "border-red-400/30", label: "Critical Risk" },
+};
 
-function parsePractices(raw: any): Practice[] | null {
+function toArray<T>(raw: any): T[] | null {
   if (Array.isArray(raw)) return raw;
   if (typeof raw === "string") {
     try { const parsed = JSON.parse(raw); if (Array.isArray(parsed)) return parsed; } catch {}
@@ -46,12 +48,25 @@ function CVECard({ cve }: { cve: CVE }) {
   const style = SEVERITY_STYLES[sev] || SEVERITY_STYLES.medium;
   return (
     <div className={`p-3 rounded-lg border ${style.bg} ${style.border}`}>
-      <div className="flex items-center gap-2 mb-1">
+      <div className="flex items-center gap-2 mb-1 flex-wrap">
         <AlertTriangle className={`w-3.5 h-3.5 ${style.text} shrink-0`} />
-        <span className="font-mono text-[13px] text-ink-200 font-medium">{cve.id}</span>
-        <span className={`ml-auto text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${style.bg} ${style.text} border ${style.border}`}>
+        {cve.url ? (
+          <a href={cve.url} target="_blank" rel="noopener noreferrer"
+            className={`font-mono text-[13px] font-medium hover:underline ${style.text}`}>
+            {cve.id}
+          </a>
+        ) : (
+          <span className="font-mono text-[13px] text-ink-200 font-medium">{cve.id}</span>
+        )}
+        <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${style.bg} ${style.text} border ${style.border}`}>
           {sev}
         </span>
+        {cve.patched_in && cve.patched_in !== "unpatched" && (
+          <span className="text-[11px] text-emerald-400 font-mono ml-auto">✓ fixed in {cve.patched_in}</span>
+        )}
+        {cve.patched_in === "unpatched" && (
+          <span className="text-[11px] text-red-400 font-mono ml-auto">⚠ unpatched</span>
+        )}
       </div>
       <p className="text-[13px] text-ink-300 leading-relaxed">{cve.description}</p>
     </div>
@@ -78,8 +93,10 @@ function PracticeRow({ practice }: { practice: Practice }) {
 }
 
 export default function Security({ data }: Props) {
-  const cves = parseCVEs(data.known_cves);
-  const practices = parsePractices(data.security_practices);
+  const cves = toArray<CVE>(data.known_cves);
+  const practices = toArray<Practice>(data.security_practices);
+  const riskKey = (data.risk_rating || "").toLowerCase().trim();
+  const riskStyle = RISK_STYLES[riskKey];
 
   return (
     <div className="space-y-4">
@@ -89,7 +106,15 @@ export default function Security({ data }: Props) {
         </div>
       )}
 
-      {/* CVEs — structured or fallback */}
+      {/* Risk rating badge */}
+      {riskStyle && (
+        <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border ${riskStyle.bg} ${riskStyle.border}`}>
+          <AlertTriangle className={`w-4 h-4 ${riskStyle.text}`} />
+          <span className={`text-[13px] font-semibold ${riskStyle.text}`}>{riskStyle.label}</span>
+        </div>
+      )}
+
+      {/* CVEs */}
       {cves !== null ? (
         cves.length > 0 ? (
           <div>
@@ -110,13 +135,19 @@ export default function Security({ data }: Props) {
         <InfoBlock label="Known CVEs" value={data.known_cves} />
       )}
 
+      {/* Dependency info */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-        <InfoBlock label="Advisories" value={data.advisories} />
+        {data.dependency_count && (
+          <div className="p-3 rounded-lg glass-subtle">
+            <p className="text-[11px] text-ink-500 uppercase tracking-wider font-medium mb-1">Dependencies</p>
+            <p className="text-[14px] text-ink-200 font-mono font-medium">{data.dependency_count}</p>
+          </div>
+        )}
         <InfoBlock label="Supply Chain Risks" value={data.supply_chain_risks} />
         <InfoBlock label="Dependency Analysis" value={data.dependency_analysis} />
       </div>
 
-      {/* Security practices — checklist or fallback */}
+      {/* Security practices checklist */}
       {practices !== null && practices.length > 0 ? (
         <div className="p-3 rounded-lg glass-subtle">
           <p className="text-[11px] text-ink-500 uppercase tracking-wider font-medium mb-2">

@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Star, ExternalLink } from "lucide-react";
 import FormattedText from "./FormattedText";
 import InfoBlock from "./InfoBlock";
 
@@ -8,11 +8,13 @@ interface Props {
 
 interface Alternative {
   name: string;
+  url?: string;
+  stars?: string;
   description: string;
   differentiator: string;
 }
 
-function parseAlternatives(raw: any): Alternative[] | null {
+function toArray<T>(raw: any): T[] | null {
   if (Array.isArray(raw)) return raw;
   if (typeof raw === "string") {
     try { const parsed = JSON.parse(raw); if (Array.isArray(parsed)) return parsed; } catch {}
@@ -23,8 +25,22 @@ function parseAlternatives(raw: any): Alternative[] | null {
 function AlternativeCard({ alt }: { alt: Alternative }) {
   return (
     <div className="p-3 rounded-lg glass-subtle">
-      <div className="flex items-center gap-2 mb-1.5">
-        <span className="font-mono text-[14px] text-ink-100 font-semibold">{alt.name}</span>
+      <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+        {alt.url ? (
+          <a href={alt.url} target="_blank" rel="noopener noreferrer"
+            className="font-mono text-[14px] text-accent-400 font-semibold hover:underline flex items-center gap-1">
+            {alt.name}
+            <ExternalLink className="w-3 h-3" />
+          </a>
+        ) : (
+          <span className="font-mono text-[14px] text-ink-100 font-semibold">{alt.name}</span>
+        )}
+        {alt.stars && (
+          <span className="inline-flex items-center gap-1 text-[11px] text-ink-400 font-mono">
+            <Star className="w-3 h-3 text-yellow-500" />
+            {alt.stars}
+          </span>
+        )}
       </div>
       {alt.description && (
         <p className="text-[13px] text-ink-300 leading-relaxed mb-2">{alt.description}</p>
@@ -40,7 +56,7 @@ function AlternativeCard({ alt }: { alt: Alternative }) {
 }
 
 export default function Alternatives({ data }: Props) {
-  const alternatives = parseAlternatives(data.competing_libraries);
+  const alternatives = toArray<Alternative>(data.competing_libraries);
 
   return (
     <div className="space-y-4">
@@ -50,7 +66,7 @@ export default function Alternatives({ data }: Props) {
         </div>
       )}
 
-      {/* Competing libraries — cards or fallback */}
+      {/* Competing libraries cards */}
       {alternatives !== null && alternatives.length > 0 ? (
         <div>
           <p className="text-[11px] text-ink-500 uppercase tracking-wider font-medium mb-2">

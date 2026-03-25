@@ -9,7 +9,8 @@ export type CategoryKey =
   | "security"
   | "maintenance"
   | "alternatives"
-  | "community";
+  | "community"
+  | "licensing";
 
 export type CategoryStatus = "pending" | "in_progress" | "completed" | "error";
 
@@ -28,6 +29,7 @@ export const CATEGORY_LABELS: Record<CategoryKey, string> = {
   maintenance: "Maintenance & Health",
   alternatives: "Alternatives & Comparison",
   community: "Community & Adoption",
+  licensing: "Licensing & Compliance",
 };
 
 export const CATEGORY_ORDER: CategoryKey[] = [
@@ -36,6 +38,7 @@ export const CATEGORY_ORDER: CategoryKey[] = [
   "maintenance",
   "alternatives",
   "community",
+  "licensing",
 ];
 
 export function initialCategoriesState(): CategoriesState {

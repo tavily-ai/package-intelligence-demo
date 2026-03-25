@@ -52,6 +52,7 @@ CATEGORIES = [
     "maintenance",
     "alternatives",
     "community",
+    "licensing",
 ]
 
 CATEGORY_LABELS = {
@@ -60,6 +61,7 @@ CATEGORY_LABELS = {
     "maintenance": "Maintenance & Health",
     "alternatives": "Alternatives & Comparison",
     "community": "Community & Adoption",
+    "licensing": "Licensing & Compliance",
 }
 
 

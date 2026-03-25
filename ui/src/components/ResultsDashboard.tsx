@@ -6,6 +6,7 @@ import {
   Wrench,
   ArrowLeftRight,
   Users,
+  Scale,
   Check,
   AlertCircle,
   Loader2,
@@ -18,6 +19,7 @@ import Security from "./Security";
 import Maintenance from "./Maintenance";
 import Alternatives from "./Alternatives";
 import Community from "./Community";
+import Licensing from "./Licensing";
 
 interface Props {
   categories: CategoriesState;
@@ -36,6 +38,7 @@ const TABS: {
   { key: "maintenance", icon: Wrench, component: Maintenance },
   { key: "alternatives", icon: ArrowLeftRight, component: Alternatives },
   { key: "community", icon: Users, component: Community },
+  { key: "licensing", icon: Scale, component: Licensing },
 ];
 
 function StatusDot({ status }: { status: string }) {
@@ -87,7 +90,7 @@ export default function ResultsDashboard({ categories, packageName, ecosystem, o
           </span>
         )}
         <span className="text-xs text-ink-500 font-mono">
-          {completedCount}/5 categories
+          {completedCount}/{TABS.length} categories
         </span>
         {onNewSearch && (
           <button
