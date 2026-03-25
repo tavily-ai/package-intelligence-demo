@@ -1,26 +1,27 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Building2,
-  Newspaper,
+  BookOpen,
   ShieldAlert,
-  Package,
-  FileWarning,
+  Wrench,
+  ArrowLeftRight,
+  Users,
   Check,
   AlertCircle,
   Loader2,
 } from "lucide-react";
 import { CategoriesState, CategoryKey, CATEGORY_LABELS } from "../types";
 import CategoryCard from "./CategoryCard";
-import CompanyInfo from "./CompanyInfo";
-import AdverseNews from "./AdverseNews";
-import RiskAssessment from "./RiskAssessment";
-import ProductsServices from "./ProductsServices";
-import ClaimsHistory from "./ClaimsHistory";
+import Overview from "./Overview";
+import Security from "./Security";
+import Maintenance from "./Maintenance";
+import Alternatives from "./Alternatives";
+import Community from "./Community";
 
 interface Props {
   categories: CategoriesState;
-  companyName: string;
+  packageName: string;
+  ecosystem: string;
 }
 
 const TABS: {
@@ -28,11 +29,11 @@ const TABS: {
   icon: React.ElementType;
   component: React.ComponentType<{ data: Record<string, any> }>;
 }[] = [
-  { key: "company_info", icon: Building2, component: CompanyInfo },
-  { key: "products_services", icon: Package, component: ProductsServices },
-  { key: "adverse_news", icon: Newspaper, component: AdverseNews },
-  { key: "risk_assessment", icon: ShieldAlert, component: RiskAssessment },
-  { key: "claims_history", icon: FileWarning, component: ClaimsHistory },
+  { key: "overview", icon: BookOpen, component: Overview },
+  { key: "security", icon: ShieldAlert, component: Security },
+  { key: "maintenance", icon: Wrench, component: Maintenance },
+  { key: "alternatives", icon: ArrowLeftRight, component: Alternatives },
+  { key: "community", icon: Users, component: Community },
 ];
 
 function StatusDot({ status }: { status: string }) {
@@ -45,8 +46,8 @@ function StatusDot({ status }: { status: string }) {
   return <div className="w-1.5 h-1.5 rounded-full bg-ink-700" />;
 }
 
-export default function ResultsDashboard({ categories, companyName }: Props) {
-  const [activeTab, setActiveTab] = useState<CategoryKey>("company_info");
+export default function ResultsDashboard({ categories, packageName, ecosystem }: Props) {
+  const [activeTab, setActiveTab] = useState<CategoryKey>("overview");
   const prevCompletedRef = useRef<Set<CategoryKey>>(new Set());
 
   // Auto-switch to the latest completed tab as results stream in
@@ -61,8 +62,8 @@ export default function ResultsDashboard({ categories, companyName }: Props) {
     }
   }, [categories]);
 
-  const completedCount = Object.entries(categories).filter(
-    ([key, c]) => c.status === "completed" && key !== "leadership_linkedin"
+  const completedCount = Object.values(categories).filter(
+    (c) => c.status === "completed"
   ).length;
 
   const activeState = categories[activeTab];
@@ -77,20 +78,12 @@ export default function ResultsDashboard({ categories, companyName }: Props) {
     >
       {/* Section header */}
       <div className="flex items-center gap-3 mb-5">
-        {(() => {
-          const domain = categories.company_info?.data?.website;
-          if (!domain) return null;
-          const cleanDomain = domain.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "");
-          return (
-            <img
-              src={`https://img.logo.dev/${cleanDomain}?token=pk_e60DLzAKRIi4-6q9LeyCXQ&size=64&format=png`}
-              alt={`${companyName} logo`}
-              className="w-8 h-8 rounded-md object-contain bg-white ring-1 ring-ink-800"
-              onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-            />
-          );
-        })()}
-        <h2 className="font-display text-xl text-ink-100">{companyName}</h2>
+        <h2 className="font-display text-xl text-ink-100">{packageName}</h2>
+        {ecosystem && (
+          <span className="text-[11px] font-mono text-accent-400 bg-accent-400/10 px-2 py-0.5 rounded-md border border-accent-400/20">
+            {ecosystem}
+          </span>
+        )}
         <span className="text-xs text-ink-500 font-mono">
           {completedCount}/5 categories
         </span>
@@ -153,15 +146,7 @@ export default function ResultsDashboard({ categories, companyName }: Props) {
               delay={0}
               embedded
             >
-              <ActiveComp
-                data={
-                  activeTab === "company_info"
-                    ? { ...activeState.data, _linkedinData: categories.leadership_linkedin?.data }
-                    : activeTab === "adverse_news"
-                    ? { ...activeState.data, _sources: activeState.sources }
-                    : activeState.data || {}
-                }
-              />
+              <ActiveComp data={activeState.data || {}} />
             </CategoryCard>
           </motion.div>
         </AnimatePresence>

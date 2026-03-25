@@ -1,6 +1,6 @@
-# Insurance Underwriter Agent
+# Library Intelligence Report
 
-An AI-powered insurance underwriting research tool built with [Tavily](https://tavily.com). Enter a company name and get a comprehensive underwriting report streamed in real time — covering company background, adverse news, risk assessment, products & services, and claims history.
+An AI-powered open-source library research tool built with [Tavily](https://tavily.com). Enter a package name and get a structured intelligence report streamed in real time — covering overview & maturity, security, maintenance health, alternatives, and community sentiment.
 
 ## Getting Started
 
@@ -42,13 +42,20 @@ The UI opens at **http://localhost:5173**.
 ## Usage
 
 1. Open **http://localhost:5173** in your browser.
-2. Enter a company name (and optional location).
+2. Enter a package name (and optional ecosystem like npm, PyPI, crates.io).
 3. Results stream in across five research categories:
-   - **Company Information** — legal name, industry, NAICS code, employees, revenue, leadership
-   - **Adverse News** — lawsuits, regulatory actions, negative press (last 5 years)
-   - **Risk Assessment** — financial health, credit ratings, operational/compliance risks, ESG, overall rating
-   - **Products & Services** — product lines, markets served, competitive position
-   - **Claims History** — insurance claims, loss records, workplace safety, product liability
+   - **Overview & Maturity** — description, maintainers, stars/downloads, release cadence, license, funding
+   - **Security & Vulnerabilities** — CVEs, advisories, supply chain risks, dependency analysis
+   - **Maintenance & Health** — commit activity, issue response time, bus factor, deprecation signals
+   - **Alternatives & Comparison** — competing libraries, benchmarks, feature gaps
+   - **Community & Adoption** — developer sentiment, migration stories, complaints, notable users
+
+## Example Queries
+
+- `zod` (npm) — popular, well-maintained TypeScript schema validation
+- `LangChain` (PyPI) — fast-moving AI framework with many open issues
+- `left-pad` (npm) — infamous supply-chain incident
+- `tokio` (crates.io) — Rust async runtime
 
 ## Project Structure
 
@@ -77,11 +84,11 @@ The UI opens at **http://localhost:5173**.
             ├── ProgressTracker.tsx
             ├── ResultsDashboard.tsx
             ├── CategoryCard.tsx
-            ├── CompanyInfo.tsx
-            ├── AdverseNews.tsx
-            ├── RiskAssessment.tsx
-            ├── ProductsServices.tsx
-            ├── ClaimsHistory.tsx
+            ├── Overview.tsx
+            ├── Security.tsx
+            ├── Maintenance.tsx
+            ├── Alternatives.tsx
+            ├── Community.tsx
             └── SourcesList.tsx
 ```
 
@@ -93,16 +100,16 @@ The UI opens at **http://localhost:5173**.
 
 ## API
 
-### `POST /api/underwrite/stream`
+### `POST /api/research/stream`
 
-Streams underwriting research results as Server-Sent Events (SSE).
+Streams library research results as Server-Sent Events (SSE).
 
 **Request body:**
 
 ```json
 {
-  "company_name": "Acme Corp",
-  "location": "New York, NY"
+  "package_name": "zod",
+  "ecosystem": "npm"
 }
 ```
 

@@ -17,16 +17,18 @@ export default function App() {
     initialCategoriesState()
   );
   const [isResearching, setIsResearching] = useState(false);
-  const [companyName, setCompanyName] = useState("");
+  const [packageName, setPackageName] = useState("");
+  const [ecosystem, setEcosystem] = useState("");
   const [hasResults, setHasResults] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
   const handleSearch = useCallback(
-    async (name: string, location: string) => {
+    async (name: string, eco: string) => {
       // Reset state
       setCategories(initialCategoriesState());
       setIsResearching(true);
-      setCompanyName(name);
+      setPackageName(name);
+      setEcosystem(eco);
       setHasResults(false);
 
       abortRef.current?.abort();
@@ -34,12 +36,12 @@ export default function App() {
       abortRef.current = controller;
 
       try {
-        const response = await fetch(`${API_URL}/api/underwrite/stream`, {
+        const response = await fetch(`${API_URL}/api/research/stream`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            company_name: name,
-            location: location || undefined,
+            package_name: name,
+            ecosystem: eco || undefined,
           }),
           signal: controller.signal,
         });
@@ -90,7 +92,6 @@ export default function App() {
 
     switch (event.type) {
       case "start":
-        // mark all categories as pending (already default)
         break;
 
       case "progress":
@@ -150,7 +151,6 @@ export default function App() {
         break;
 
       case "complete":
-        // Final event — all done
         break;
     }
   }, []);
@@ -205,7 +205,7 @@ export default function App() {
             <ProgressTracker
               key="progress"
               categories={categories}
-              companyName={companyName}
+              packageName={packageName}
             />
           )}
         </AnimatePresence>
@@ -215,7 +215,8 @@ export default function App() {
             <ResultsDashboard
               key="results"
               categories={categories}
-              companyName={companyName}
+              packageName={packageName}
+              ecosystem={ecosystem}
             />
           )}
         </AnimatePresence>

@@ -1,21 +1,32 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Search, MapPin, X } from "lucide-react";
+import { Package, Layers, X } from "lucide-react";
+
+const ECOSYSTEMS = [
+  "",
+  "npm",
+  "PyPI",
+  "crates.io",
+  "Go modules",
+  "Maven",
+  "RubyGems",
+  "NuGet",
+];
 
 interface Props {
-  onSearch: (company: string, location: string) => void;
+  onSearch: (packageName: string, ecosystem: string) => void;
   isLoading: boolean;
   onCancel: () => void;
 }
 
 export default function SearchForm({ onSearch, isLoading, onCancel }: Props) {
-  const [company, setCompany] = useState("");
-  const [location, setLocation] = useState("");
+  const [packageName, setPackageName] = useState("");
+  const [ecosystem, setEcosystem] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (company.trim()) {
-      onSearch(company.trim(), location.trim());
+    if (packageName.trim()) {
+      onSearch(packageName.trim(), ecosystem);
     }
   };
 
@@ -28,30 +39,35 @@ export default function SearchForm({ onSearch, isLoading, onCancel }: Props) {
       className="relative"
     >
       <div className="flex flex-col sm:flex-row gap-3">
-        {/* Company name input */}
+        {/* Package name input */}
         <div className="relative flex-1">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-600" />
+          <Package className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-600" />
           <input
             type="text"
-            value={company}
-            onChange={(e) => setCompany(e.target.value)}
-            placeholder="Company name"
+            value={packageName}
+            onChange={(e) => setPackageName(e.target.value)}
+            placeholder="Package name (e.g. zod, LangChain, tokio)"
             className="w-full pl-11 pr-4 py-3.5 glass-input rounded-xl text-ink-100 placeholder:text-ink-600 font-body text-[15px] focus:outline-none focus:border-accent-400 focus:ring-1 focus:ring-accent-400/30 transition-all"
             disabled={isLoading}
           />
         </div>
 
-        {/* Location input */}
-        <div className="relative sm:w-64">
-          <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-600" />
-          <input
-            type="text"
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-            placeholder="Location (optional)"
-            className="w-full pl-11 pr-4 py-3.5 glass-input rounded-xl text-ink-100 placeholder:text-ink-600 font-body text-[15px] focus:outline-none focus:border-accent-400 focus:ring-1 focus:ring-accent-400/30 transition-all"
+        {/* Ecosystem dropdown */}
+        <div className="relative sm:w-52">
+          <Layers className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-600 pointer-events-none" />
+          <select
+            value={ecosystem}
+            onChange={(e) => setEcosystem(e.target.value)}
+            className="w-full pl-11 pr-4 py-3.5 glass-input rounded-xl text-ink-100 font-body text-[15px] focus:outline-none focus:border-accent-400 focus:ring-1 focus:ring-accent-400/30 transition-all appearance-none cursor-pointer"
             disabled={isLoading}
-          />
+          >
+            <option value="">Any ecosystem</option>
+            {ECOSYSTEMS.filter(Boolean).map((eco) => (
+              <option key={eco} value={eco}>
+                {eco}
+              </option>
+            ))}
+          </select>
         </div>
 
         {/* Action button */}
@@ -67,14 +83,14 @@ export default function SearchForm({ onSearch, isLoading, onCancel }: Props) {
         ) : (
           <button
             type="submit"
-            disabled={!company.trim()}
+            disabled={!packageName.trim()}
             className={`px-8 py-3.5 rounded-xl font-semibold text-[15px] transition-all duration-300 shrink-0 ${
-              company.trim()
+              packageName.trim()
                 ? "glass-button-active text-ink-200"
                 : "glass-input text-ink-600 cursor-default"
             }`}
           >
-            Research
+            Analyze
           </button>
         )}
       </div>

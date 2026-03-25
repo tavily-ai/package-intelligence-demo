@@ -3,32 +3,28 @@
 import json
 import asyncio
 import logging
-import os
-import re
 from typing import AsyncGenerator, Dict, Any, List, Optional
 
 from .tavily_stream import stream_tavily_research
 from .event_handler import process_stream_event
-from ..research_tasks import get_research_tasks, get_linkedin_task
+from ..research_tasks import get_research_tasks
 
 logger = logging.getLogger(__name__)
 
 CATEGORIES = [
-    "company_info",
-    "adverse_news",
-    "risk_assessment",
-    "products_services",
-    "claims_history",
+    "overview",
+    "security",
+    "maintenance",
+    "alternatives",
+    "community",
 ]
 
-HIDDEN_CATEGORIES: list[str] = []
-
 CATEGORY_LABELS = {
-    "company_info": "Company Information",
-    "adverse_news": "Adverse News",
-    "risk_assessment": "Risk Assessment",
-    "products_services": "Products & Services",
-    "claims_history": "Claims History",
+    "overview": "Overview & Maturity",
+    "security": "Security & Vulnerabilities",
+    "maintenance": "Maintenance & Health",
+    "alternatives": "Alternatives & Comparison",
+    "community": "Community & Adoption",
 }
 
 
@@ -87,46 +83,24 @@ async def _research_category(
         )
 
 
-def _parse_leader_names(leadership_str: str) -> List[str]:
-    """Extract person names from a semicolon-separated leadership string.
-
-    Expected format: "CEO: Jane Doe; CFO: John Smith; SVP Operations: Alice Lee"
-    """
-    names: List[str] = []
-    for entry in re.split(r"[;\n]", leadership_str):
-        entry = entry.strip()
-        if not entry:
-            continue
-        if ":" in entry:
-            name = entry.split(":", 1)[1].strip()
-        else:
-            name = entry
-        # Skip entries that look like placeholders or are empty
-        if name and not name.lower().startswith("n/a"):
-            names.append(name)
-    return names
-
-
-async def run_underwrite_research(
-    company_name: str,
-    location: Optional[str],
+async def run_library_research(
+    package_name: str,
+    ecosystem: Optional[str],
     api_key: str,
 ) -> AsyncGenerator[str, None]:
     """
     Fan-out 5 parallel Tavily Research streams and merge events into a single SSE stream.
-    Once company_info completes, launch a follow-up LinkedIn lookup using the
-    exact leader names discovered.
     """
-    tasks_config = get_research_tasks(company_name, location)
+    tasks_config = get_research_tasks(package_name, ecosystem)
 
     # Start event
-    yield f'data: {json.dumps({"type": "start", "categories": list(CATEGORY_LABELS.values()), "company_name": company_name})}\n\n'
+    yield f'data: {json.dumps({"type": "start", "categories": list(CATEGORY_LABELS.values()), "package_name": package_name})}\n\n'
 
     event_queue: asyncio.Queue = asyncio.Queue()
 
-    # Launch the 5 visible categories in parallel
+    # Launch all 5 categories in parallel
     async_tasks = []
-    for cat in CATEGORIES + HIDDEN_CATEGORIES:
+    for cat in CATEGORIES:
         cfg = tasks_config[cat]
         task = asyncio.create_task(
             _research_category(
@@ -143,7 +117,6 @@ async def run_underwrite_research(
     active = set(range(len(async_tasks)))
     completed_categories: Dict[str, Dict[str, Any]] = {}
     all_category_sources: Dict[str, List[Dict[str, Any]]] = {}
-    linkedin_launched = False
 
     while active:
         try:
@@ -157,25 +130,6 @@ async def run_underwrite_research(
                         cat = ev["category"]
                         completed_categories[cat] = ev.get("data", {})
                         all_category_sources[cat] = ev.get("sources", [])
-
-                        # When company_info finishes, kick off the LinkedIn lookup
-                        if cat == "company_info" and not linkedin_launched:
-                            linkedin_launched = True
-                            leadership_raw = ev.get("data", {}).get("leadership", "")
-                            leader_names = _parse_leader_names(leadership_raw)
-                            if leader_names:
-                                cfg = get_linkedin_task(company_name, leader_names, location)
-                                li_task = asyncio.create_task(
-                                    _research_category(
-                                        category="leadership_linkedin",
-                                        query=cfg["query"],
-                                        output_schema=cfg["output_schema"],
-                                        api_key=api_key,
-                                        event_queue=event_queue,
-                                    )
-                                )
-                                async_tasks.append(li_task)
-                                active.add(len(async_tasks) - 1)
                 except (json.JSONDecodeError, KeyError):
                     pass
 
@@ -209,4 +163,4 @@ async def run_underwrite_research(
     await asyncio.gather(*async_tasks, return_exceptions=True)
 
     # Final complete event with all data
-    yield f'data: {json.dumps({"type": "complete", "data": {"company_name": company_name, "location": location, **completed_categories}, "sources": all_category_sources})}\n\n'
+    yield f'data: {json.dumps({"type": "complete", "data": {"package_name": package_name, "ecosystem": ecosystem, **completed_categories}, "sources": all_category_sources})}\n\n'

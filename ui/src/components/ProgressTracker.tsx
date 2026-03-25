@@ -1,10 +1,10 @@
 import { motion } from "framer-motion";
 import {
-  Building2,
-  Newspaper,
+  BookOpen,
   ShieldAlert,
-  Package,
-  FileWarning,
+  Wrench,
+  ArrowLeftRight,
+  Users,
   Check,
   AlertCircle,
   Loader2,
@@ -18,11 +18,11 @@ import {
 } from "../types";
 
 const ICONS: Record<CategoryKey, React.ElementType> = {
-  company_info: Building2,
-  adverse_news: Newspaper,
-  risk_assessment: ShieldAlert,
-  products_services: Package,
-  claims_history: FileWarning,
+  overview: BookOpen,
+  security: ShieldAlert,
+  maintenance: Wrench,
+  alternatives: ArrowLeftRight,
+  community: Users,
 };
 
 function StatusIcon({ status }: { status: CategoryStatus }) {
@@ -37,10 +37,10 @@ function StatusIcon({ status }: { status: CategoryStatus }) {
 
 interface Props {
   categories: CategoriesState;
-  companyName: string;
+  packageName: string;
 }
 
-export default function ProgressTracker({ categories, companyName }: Props) {
+export default function ProgressTracker({ categories, packageName }: Props) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
@@ -52,8 +52,8 @@ export default function ProgressTracker({ categories, companyName }: Props) {
       <div className="flex items-center gap-3 mb-4">
         <div className="w-2 h-2 rounded-full bg-accent-400 animate-pulse-dot" />
         <span className="text-sm text-ink-300 font-medium">
-          Researching{" "}
-          <span className="text-ink-100 font-display italic">{companyName}</span>
+          Analyzing{" "}
+          <span className="text-ink-100 font-display italic">{packageName}</span>
         </span>
       </div>
 

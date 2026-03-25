@@ -2,7 +2,7 @@ interface Props {
   data: Record<string, any>;
 }
 
-function RiskField({ label, value }: { label: string; value?: string }) {
+function InfoBlock({ label, value }: { label: string; value?: string }) {
   if (!value) return null;
   return (
     <div className="p-3 rounded-lg glass-subtle">
@@ -14,7 +14,7 @@ function RiskField({ label, value }: { label: string; value?: string }) {
   );
 }
 
-export default function RiskAssessment({ data }: Props) {
+export default function Alternatives({ data }: Props) {
   return (
     <div className="space-y-4">
       {data.summary && (
@@ -24,12 +24,10 @@ export default function RiskAssessment({ data }: Props) {
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-        <RiskField label="Financial Health" value={data.financial_health} />
-        <RiskField label="Credit Ratings" value={data.credit_ratings} />
-        <RiskField label="Operational Risks" value={data.operational_risks} />
-        <RiskField label="Compliance History" value={data.compliance_history} />
-        <RiskField label="Litigation History" value={data.litigation_history} />
-        <RiskField label="ESG Risks" value={data.esg_risks} />
+        <InfoBlock label="Competing Libraries" value={data.competing_libraries} />
+        <InfoBlock label="Comparison Highlights" value={data.comparison_highlights} />
+        <InfoBlock label="Benchmarks" value={data.benchmarks} />
+        <InfoBlock label="Feature Gaps" value={data.feature_gaps} />
       </div>
     </div>
   );

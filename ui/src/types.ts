@@ -5,12 +5,11 @@ export interface Source {
 }
 
 export type CategoryKey =
-  | "company_info"
-  | "adverse_news"
-  | "risk_assessment"
-  | "products_services"
-  | "claims_history"
-  | "leadership_linkedin";
+  | "overview"
+  | "security"
+  | "maintenance"
+  | "alternatives"
+  | "community";
 
 export type CategoryStatus = "pending" | "in_progress" | "completed" | "error";
 
@@ -24,19 +23,19 @@ export interface CategoryState {
 export type CategoriesState = Record<CategoryKey, CategoryState>;
 
 export const CATEGORY_LABELS: Record<CategoryKey, string> = {
-  company_info: "Company Information",
-  adverse_news: "Adverse News",
-  risk_assessment: "Risk Assessment",
-  products_services: "Products & Services",
-  claims_history: "Claims History",
+  overview: "Overview & Maturity",
+  security: "Security & Vulnerabilities",
+  maintenance: "Maintenance & Health",
+  alternatives: "Alternatives & Comparison",
+  community: "Community & Adoption",
 };
 
 export const CATEGORY_ORDER: CategoryKey[] = [
-  "company_info",
-  "adverse_news",
-  "risk_assessment",
-  "products_services",
-  "claims_history",
+  "overview",
+  "security",
+  "maintenance",
+  "alternatives",
+  "community",
 ];
 
 export function initialCategoriesState(): CategoriesState {
@@ -45,6 +44,5 @@ export function initialCategoriesState(): CategoriesState {
   for (const key of CATEGORY_ORDER) {
     state[key] = { ...blank };
   }
-  state.leadership_linkedin = { ...blank };
   return state as CategoriesState;
 }

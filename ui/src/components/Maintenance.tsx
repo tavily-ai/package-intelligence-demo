@@ -2,7 +2,7 @@ interface Props {
   data: Record<string, any>;
 }
 
-function Section({ label, value }: { label: string; value?: string }) {
+function InfoBlock({ label, value }: { label: string; value?: string }) {
   if (!value) return null;
   return (
     <div className="p-3 rounded-lg glass-subtle">
@@ -14,7 +14,7 @@ function Section({ label, value }: { label: string; value?: string }) {
   );
 }
 
-export default function ClaimsHistory({ data }: Props) {
+export default function Maintenance({ data }: Props) {
   return (
     <div className="space-y-4">
       {data.summary && (
@@ -22,12 +22,13 @@ export default function ClaimsHistory({ data }: Props) {
           {data.summary}
         </p>
       )}
-      <div className="space-y-2">
-        <Section label="Insurance Claims" value={data.insurance_claims} />
-        <Section label="Loss Records" value={data.loss_records} />
-        <Section label="Workplace Incidents" value={data.workplace_incidents} />
-        <Section label="Product Liability" value={data.product_liability} />
-        <Section label="Safety Record" value={data.safety_record} />
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+        <InfoBlock label="Commit Activity" value={data.commit_activity} />
+        <InfoBlock label="Issue Response Time" value={data.issue_response_time} />
+        <InfoBlock label="Open / Closed Ratio" value={data.open_closed_ratio} />
+        <InfoBlock label="Bus Factor" value={data.bus_factor} />
+        <InfoBlock label="Deprecation Signals" value={data.deprecation_signals} />
       </div>
     </div>
   );

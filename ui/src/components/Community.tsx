@@ -2,7 +2,7 @@ interface Props {
   data: Record<string, any>;
 }
 
-function Section({ label, value }: { label: string; value?: string }) {
+function InfoBlock({ label, value }: { label: string; value?: string }) {
   if (!value) return null;
   return (
     <div className="p-3 rounded-lg glass-subtle">
@@ -14,7 +14,7 @@ function Section({ label, value }: { label: string; value?: string }) {
   );
 }
 
-export default function ProductsServices({ data }: Props) {
+export default function Community({ data }: Props) {
   return (
     <div className="space-y-4">
       {data.summary && (
@@ -22,15 +22,12 @@ export default function ProductsServices({ data }: Props) {
           {data.summary}
         </p>
       )}
-      <div className="space-y-2">
-        <Section label="Products" value={data.products} />
-        <Section label="Services" value={data.services} />
-        <Section label="Market Segments" value={data.market_segments} />
-        <Section label="Geographic Reach" value={data.geographic_reach} />
-        <Section
-          label="Competitive Positioning"
-          value={data.competitive_positioning}
-        />
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+        <InfoBlock label="Developer Sentiment" value={data.sentiment} />
+        <InfoBlock label="Migration Stories" value={data.migration_stories} />
+        <InfoBlock label="Common Complaints" value={data.common_complaints} />
+        <InfoBlock label="Notable Users" value={data.notable_users} />
       </div>
     </div>
   );

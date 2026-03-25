@@ -1,166 +1,225 @@
-"""Research task configurations for the 5 underwriting categories."""
+"""Research task configurations for the 5 library intelligence categories."""
 
 from datetime import date
 from typing import Dict, Any, Optional
 
 
-def _location_clause(location: Optional[str]) -> str:
-    return f" located in {location}" if location else ""
+def _ecosystem_clause(ecosystem: Optional[str]) -> str:
+    if not ecosystem or ecosystem.lower() in ("any", ""):
+        return ""
+    return f" (from the {ecosystem} ecosystem)"
 
 
-def get_research_tasks(company_name: str, location: Optional[str] = None) -> Dict[str, Dict[str, Any]]:
+def get_research_tasks(package_name: str, ecosystem: Optional[str] = None) -> Dict[str, Dict[str, Any]]:
     """
     Return the 5 research category configs, each with a query and output_schema
     for the Tavily Research API.
     """
-    loc = _location_clause(location)
+    eco = _ecosystem_clause(ecosystem)
     today = date.today().strftime("%B %d, %Y")
 
     return {
-        "company_info": {
+        "overview": {
             "query": (
-                f"As of {today}, provide a comprehensive company profile for {company_name}{loc}. "
-                f"Include: legal/registered name, headquarters address, industry classification, "
-                f"NAICS code, number of employees, annual revenue (fiscal year 2025), year founded, "
-                f"executive leadership team (CEO, CFO, COO, CTO, SVPs, Presidents, etc.), "
-                f"and ownership structure (public/private, parent company, major shareholders)."
+                f"As of {today}, provide a comprehensive overview of the open-source library or package "
+                f"called {package_name}{eco}. Include: what it does and its core use case, "
+                f"who maintains it (individual or organization), GitHub stars or package download counts, "
+                f"release cadence (how often new versions ship), current stable version, "
+                f"license type, and any known funding or sponsorship (e.g. OpenCollective, GitHub Sponsors, "
+                f"corporate backing). Also note the programming language and minimum runtime version required."
             ),
             "output_schema": {
                 "properties": {
-                    "legal_name": {"type": "string", "description": "Official registered legal name of the company"},
-                    "address": {"type": "string", "description": "Headquarters address"},
-                    "industry": {"type": "string", "description": "Primary industry and sub-industry"},
-                    "naics_code": {"type": "string", "description": "NAICS industry classification code"},
-                    "employees": {"type": "string", "description": "Approximate number of employees"},
-                    "revenue": {"type": "string", "description": "Most recent annual revenue with currency (fiscal year 2025 if available)"},
-                    "founded": {"type": "string", "description": "Year the company was founded"},
-                    "leadership": {"type": "string", "description": "Executive leadership team: C-suite, SVPs, Presidents, and other senior executives. Do NOT include board members or board chair. Format as semicolon-separated entries like 'CEO: Name; CFO: Name; SVP Operations: Name'"},
-                    "ownership": {"type": "string", "description": "Ownership structure: public/private, parent company, major shareholders"},
-                    "summary": {"type": "string", "description": "Brief 2-3 sentence overview of the company"},
-                    "website": {"type": "string", "description": "Company's primary website domain (e.g. 'manulife.com', 'apple.com'). Just the domain, no protocol or path."},
-                },
-                "required": ["legal_name", "summary", "website"],
-            },
-        },
-        "adverse_news": {
-            "query": (
-                f"As of {today}, find adverse news, negative press, lawsuits, regulatory actions, fines, "
-                f"scandals, controversies, and reputational issues involving {company_name}{loc} "
-                f"from the past 5 years. Include the source URL for each item."
-            ),
-            "output_schema": {
-                "properties": {
-                    "adverse_items": {
+                    "description": {
                         "type": "string",
-                        "description": (
-                            "JSON array of adverse news items relevant to insurance underwriting risk. "
-                            "Include: lawsuits, regulatory actions, fines or penalties, fraud allegations, "
-                            "data breaches, product recalls, environmental violations, executive misconduct, "
-                            "labor disputes, sanctions, bankruptcy filings, and significant reputational events. "
-                            "Each item should be a JSON object with keys: "
-                            "headline (string, concise factual title), "
-                            "summary (string, 2-3 sentences explaining what happened, parties involved, and outcome or current status), "
-                            "urls (array of strings, direct URLs to primary source articles). "
-                            "Return '[]' if no material adverse news found."
-                        ),
+                        "description": "What the library does — its core purpose and primary use case in 2-3 sentences",
+                    },
+                    "maintainers": {
+                        "type": "string",
+                        "description": "Who maintains the project — individual names, GitHub org, or company. Include key contributors if relevant.",
+                    },
+                    "stars_downloads": {
+                        "type": "string",
+                        "description": "GitHub stars count and/or weekly/monthly package download numbers from the registry (npm, PyPI, crates.io, etc.)",
+                    },
+                    "current_version": {
+                        "type": "string",
+                        "description": "Current stable version number and its release date",
+                    },
+                    "release_cadence": {
+                        "type": "string",
+                        "description": "How frequently new versions are released — e.g. weekly, monthly, quarterly, or sporadic",
+                    },
+                    "license": {
+                        "type": "string",
+                        "description": "License type (MIT, Apache-2.0, GPL, etc.) and any notable licensing considerations",
+                    },
+                    "funding": {
+                        "type": "string",
+                        "description": "Known funding sources: corporate sponsorship, OpenCollective, GitHub Sponsors, grants, or 'No known funding'",
+                    },
+                    "language_runtime": {
+                        "type": "string",
+                        "description": "Programming language and minimum runtime/compiler version required (e.g. 'Python 3.8+', 'Node.js 18+', 'Rust 1.70+')",
+                    },
+                    "summary": {
+                        "type": "string",
+                        "description": "A concise 2-3 sentence executive summary of the library's maturity and standing in its ecosystem",
                     },
                 },
-                "required": ["adverse_items"],
+                "required": ["description", "summary"],
             },
         },
-        "risk_assessment": {
+        "security": {
             "query": (
-                f"As of {today}, perform a risk assessment for {company_name}{loc} for insurance underwriting purposes. "
-                f"Evaluate: financial health and stability (fiscal year 2025 data), credit ratings (S&P, Moody's, Fitch if available), "
-                f"operational risks, regulatory compliance history, litigation history, "
-                f"environmental/social/governance (ESG) risks."
+                f"As of {today}, research the security posture of the open-source library {package_name}{eco}. "
+                f"Find: known CVEs and their severity (critical, high, medium, low), "
+                f"GitHub Security Advisories, any history of supply-chain attacks or compromised releases, "
+                f"typosquatting incidents, dependency tree risk (how many transitive dependencies, "
+                f"any known vulnerable dependencies), and whether the project follows security best practices "
+                f"(signed releases, 2FA on maintainer accounts, security policy/SECURITY.md, "
+                f"responsible disclosure process)."
             ),
             "output_schema": {
                 "properties": {
-                    "financial_health": {"type": "string", "description": "Assessment of financial stability, profitability trends, debt levels"},
-                    "credit_ratings": {"type": "string", "description": "Known credit ratings from S&P, Moody's, Fitch, or other agencies"},
-                    "operational_risks": {"type": "string", "description": "Key operational risks: supply chain, technology, workforce, geographic concentration"},
-                    "compliance_history": {"type": "string", "description": "Regulatory compliance track record, any violations or penalties"},
-                    "litigation_history": {"type": "string", "description": "Notable lawsuits, legal proceedings, settlements"},
-                    "esg_risks": {"type": "string", "description": "Environmental, social, and governance risk factors"},
-                    "summary": {"type": "string", "description": "Executive summary of risk profile in 3-4 sentences"},
+                    "known_cves": {
+                        "type": "string",
+                        "description": "List of known CVEs with their IDs, severity ratings, and brief descriptions. Say 'No known CVEs' if none found.",
+                    },
+                    "advisories": {
+                        "type": "string",
+                        "description": "GitHub Security Advisories or other advisory database entries related to this package",
+                    },
+                    "supply_chain_risks": {
+                        "type": "string",
+                        "description": "Any history of supply-chain attacks, compromised releases, typosquatting, or malicious forks. Include the left-pad, colors, or similar incidents if relevant.",
+                    },
+                    "dependency_analysis": {
+                        "type": "string",
+                        "description": "Transitive dependency count, any known vulnerable dependencies, and overall dependency tree health",
+                    },
+                    "security_practices": {
+                        "type": "string",
+                        "description": "Whether the project has: SECURITY.md, signed releases, 2FA enforcement, responsible disclosure process, automated vulnerability scanning",
+                    },
+                    "summary": {
+                        "type": "string",
+                        "description": "Executive summary of the library's security posture in 2-3 sentences",
+                    },
                 },
                 "required": ["summary"],
             },
         },
-        "products_services": {
+        "maintenance": {
             "query": (
-                f"As of {today}, describe the products, services, and business operations of {company_name}{loc}. "
-                f"Include: main product lines, services offered, target market segments, "
-                f"geographic markets served, competitive positioning, market share if known, "
-                f"and any notable partnerships or distribution channels."
+                f"As of {today}, assess the maintenance health of the open-source library {package_name}{eco}. "
+                f"Research: recent commit activity (commits in last 30/90/365 days), "
+                f"average time to respond to new issues, issue open/closed ratio, "
+                f"pull request merge time and review practices, "
+                f"bus factor (how many active maintainers are there — is it a single-person project?), "
+                f"any signs of abandonment or deprecation (stale issues, unanswered PRs, "
+                f"deprecation notices, archived repo status), "
+                f"and whether there is a clear roadmap or changelog."
             ),
             "output_schema": {
                 "properties": {
-                    "products": {"type": "string", "description": "Main products and product lines with descriptions"},
-                    "services": {"type": "string", "description": "Services offered with descriptions"},
-                    "market_segments": {"type": "string", "description": "Target market segments and customer types"},
-                    "geographic_reach": {"type": "string", "description": "Geographic markets and regions served"},
-                    "competitive_positioning": {"type": "string", "description": "Market position, competitors, competitive advantages"},
-                    "summary": {"type": "string", "description": "Brief overview of the company's business model and market position"},
-                },
-                "required": ["products", "summary"],
-            },
-        },
-        "claims_history": {
-            "query": (
-                f"As of {today}, research the insurance claims history, loss records, and safety record of {company_name}{loc}. "
-                f"Include: any known insurance claims or losses, workplace safety incidents (OSHA violations), "
-                f"product liability claims, property damage or natural disaster losses, "
-                f"workers compensation history, vehicle fleet incidents if applicable, "
-                f"and overall safety/loss prevention track record."
-            ),
-            "output_schema": {
-                "properties": {
-                    "insurance_claims": {"type": "string", "description": "Known insurance claims, major losses, and claim patterns"},
-                    "loss_records": {"type": "string", "description": "Property damage, business interruption, or other recorded losses"},
-                    "workplace_incidents": {"type": "string", "description": "OSHA violations, workplace injuries, safety citations"},
-                    "product_liability": {"type": "string", "description": "Product liability claims, recalls, or safety issues"},
-                    "safety_record": {"type": "string", "description": "Overall safety track record and loss prevention measures"},
-                    "summary": {"type": "string", "description": "Summary of claims/loss history and safety profile"},
+                    "commit_activity": {
+                        "type": "string",
+                        "description": "Recent commit frequency — commits in last 30, 90, and 365 days. Note any significant slowdowns or acceleration.",
+                    },
+                    "issue_response_time": {
+                        "type": "string",
+                        "description": "Median or average time for maintainers to respond to new issues. Note if issues go unanswered.",
+                    },
+                    "open_closed_ratio": {
+                        "type": "string",
+                        "description": "Ratio of open to closed issues and PRs. Include total counts if available.",
+                    },
+                    "bus_factor": {
+                        "type": "string",
+                        "description": "Number of active maintainers/contributors. Is this a single-person project or backed by a team? Name key contributors if known.",
+                    },
+                    "deprecation_signals": {
+                        "type": "string",
+                        "description": "Any signs of abandonment: archived repo, deprecation notices, long periods of inactivity, maintainer statements about stepping away. Say 'No deprecation signals' if healthy.",
+                    },
+                    "summary": {
+                        "type": "string",
+                        "description": "Executive summary of maintenance health in 2-3 sentences — is this library actively maintained and likely to stay that way?",
+                    },
                 },
                 "required": ["summary"],
             },
         },
-    }
-
-
-def get_linkedin_task(
-    company_name: str,
-    leader_names: list[str],
-    location: Optional[str] = None,
-) -> Dict[str, Any]:
-    """
-    Build a LinkedIn profile lookup task using the exact leader names
-    already discovered by the company_info task.
-    """
-    loc = _location_clause(location)
-    names_list = ", ".join(leader_names)
-
-    return {
-        "query": (
-            f"Find the LinkedIn profile URLs for these specific executives at {company_name}{loc}: {names_list}. "
-            f"For each person, find their actual LinkedIn profile page URL (linkedin.com/in/...). "
-            f"Only include verified LinkedIn URLs that you find through search."
-        ),
-        "output_schema": {
-            "properties": {
-                "linkedin_profiles": {
-                    "type": "string",
-                    "description": (
-                        "JSON object mapping each senior executive's full name to their LinkedIn profile URL. "
-                        f"The executives to search for are: {names_list}. "
-                        "Example: {\"Michael Rousseau\": \"https://www.linkedin.com/in/michael-rousseau-abc123\", "
-                        "\"John DiBert\": \"https://www.linkedin.com/in/john-dibert-xyz789\"}. "
-                        "Only include URLs you actually found. Omit anyone whose profile was not found."
-                    ),
+        "alternatives": {
+            "query": (
+                f"As of {today}, research alternatives and competitors to the open-source library {package_name}{eco}. "
+                f"Find: the main competing libraries that solve the same problem, "
+                f"comparison blog posts or benchmark articles, "
+                f"performance benchmarks between this library and its alternatives, "
+                f"feature gaps — what does this library lack that alternatives provide (and vice versa), "
+                f"and any notable migration guides from or to this library."
+            ),
+            "output_schema": {
+                "properties": {
+                    "competing_libraries": {
+                        "type": "string",
+                        "description": "List of main alternative libraries that solve the same problem. For each, include name, brief description, and how it differs.",
+                    },
+                    "comparison_highlights": {
+                        "type": "string",
+                        "description": "Key findings from comparison blog posts, articles, or community discussions comparing this library to alternatives",
+                    },
+                    "benchmarks": {
+                        "type": "string",
+                        "description": "Performance benchmarks comparing this library to alternatives — speed, memory usage, bundle size, etc. Say 'No benchmarks found' if none exist.",
+                    },
+                    "feature_gaps": {
+                        "type": "string",
+                        "description": "Notable features this library lacks that alternatives provide, and unique features this library has that others don't",
+                    },
+                    "summary": {
+                        "type": "string",
+                        "description": "Executive summary of competitive landscape — when should someone choose this library vs alternatives?",
+                    },
                 },
+                "required": ["competing_libraries", "summary"],
             },
-            "required": ["linkedin_profiles"],
+        },
+        "community": {
+            "query": (
+                f"As of {today}, research the community sentiment and real-world adoption of the open-source "
+                f"library {package_name}{eco}. Find: discussions on Hacker News, Reddit (r/programming, "
+                f"r/javascript, r/python, r/rust, etc.), and developer forums about this library. "
+                f"Look for: migration stories (people moving to or away from this library and why), "
+                f"common complaints or pain points developers report, "
+                f"notable companies or projects that use this library in production, "
+                f"and overall developer sentiment (is it beloved, controversial, or divisive?)."
+            ),
+            "output_schema": {
+                "properties": {
+                    "sentiment": {
+                        "type": "string",
+                        "description": "Overall developer sentiment from HN, Reddit, Twitter/X, and forums. Is the library beloved, controversial, or divisive? Include specific examples of praise and criticism.",
+                    },
+                    "migration_stories": {
+                        "type": "string",
+                        "description": "Notable migration stories — developers moving to or away from this library. Include the reasons why they migrated.",
+                    },
+                    "common_complaints": {
+                        "type": "string",
+                        "description": "Recurring pain points, frustrations, or criticisms developers report about this library",
+                    },
+                    "notable_users": {
+                        "type": "string",
+                        "description": "Notable companies, projects, or frameworks that use this library in production. Include specific examples if available.",
+                    },
+                    "summary": {
+                        "type": "string",
+                        "description": "Executive summary of community standing — how is this library perceived by the developer community?",
+                    },
+                },
+                "required": ["summary"],
+            },
         },
     }

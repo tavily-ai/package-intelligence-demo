@@ -1,4 +1,4 @@
-"""FastAPI server for the underwriter agent."""
+"""FastAPI server for the library intelligence report."""
 
 import os
 import sys
@@ -16,8 +16,8 @@ project_dir = backend_dir.parent
 if str(project_dir) not in sys.path:
     sys.path.insert(0, str(project_dir))
 
-from backend.models import UnderwriteRequest
-from backend.streaming import run_underwrite_research
+from backend.models import ResearchRequest
+from backend.streaming import run_library_research
 
 load_dotenv(project_dir / ".env")
 
@@ -29,8 +29,8 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 app = FastAPI(
-    title="Insurance Underwriter Agent",
-    description="AI-powered insurance underwriting research",
+    title="Library Intelligence Report",
+    description="AI-powered open-source library research and analysis",
     version="1.0.0",
 )
 
@@ -48,9 +48,9 @@ async def health_check():
     return {"status": "healthy"}
 
 
-@app.post("/api/underwrite/stream")
-async def underwrite_stream(request: UnderwriteRequest, fastapi_request: Request):
-    """Stream underwriting research results as SSE."""
+@app.post("/api/research/stream")
+async def research_stream(request: ResearchRequest, fastapi_request: Request):
+    """Stream library research results as SSE."""
     api_key = fastapi_request.headers.get("Authorization") or os.getenv("TAVILY_API_KEY")
 
     if not api_key:
@@ -61,12 +61,12 @@ async def underwrite_stream(request: UnderwriteRequest, fastapi_request: Request
 
         return StreamingResponse(error_stream(), media_type="text/event-stream")
 
-    logger.info(f"Starting underwrite research for: {request.company_name} (location: {request.location})")
+    logger.info(f"Starting library research for: {request.package_name} (ecosystem: {request.ecosystem})")
 
     return StreamingResponse(
-        run_underwrite_research(
-            company_name=request.company_name,
-            location=request.location,
+        run_library_research(
+            package_name=request.package_name,
+            ecosystem=request.ecosystem,
             api_key=api_key,
         ),
         media_type="text/event-stream",
