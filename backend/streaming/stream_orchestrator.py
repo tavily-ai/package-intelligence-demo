@@ -3,6 +3,9 @@
 import json
 import asyncio
 import logging
+import os
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import AsyncGenerator, Dict, Any, List, Optional
 
 from .tavily_stream import stream_tavily_research
@@ -10,6 +13,38 @@ from .event_handler import process_stream_event
 from ..research_tasks import get_research_tasks
 
 logger = logging.getLogger(__name__)
+
+# --- Debug logging -----------------------------------------------------------
+LOG_DIR = Path(__file__).resolve().parent.parent.parent / "logs"
+
+
+def _write_category_log(
+    package_name: str,
+    category: str,
+    raw_accumulated: Dict[str, str],
+    parsed_data: Dict[str, Any],
+    sources: List[Dict[str, Any]],
+):
+    """Append one JSON line per category completion to logs/<package>_<timestamp>.jsonl"""
+    try:
+        LOG_DIR.mkdir(parents=True, exist_ok=True)
+        safe_name = "".join(c if c.isalnum() or c in "-_" else "_" for c in package_name)
+        ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        log_path = LOG_DIR / f"{safe_name}_{ts}.jsonl"
+
+        entry = {
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "package": package_name,
+            "category": category,
+            "raw_accumulated": raw_accumulated,
+            "parsed_data": parsed_data,
+            "source_count": len(sources),
+        }
+        with open(log_path, "a") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        logger.info(f"Logged {category} result → {log_path}")
+    except Exception as e:
+        logger.warning(f"Failed to write debug log for {category}: {e}")
 
 CATEGORIES = [
     "overview",
@@ -34,6 +69,7 @@ async def _research_category(
     output_schema: Dict[str, Any],
     api_key: str,
     event_queue: asyncio.Queue,
+    package_name: str = "",
 ):
     """Run a single category research and push events onto the shared queue."""
     accumulated_content: Dict[str, str] = {}
@@ -72,6 +108,15 @@ async def _research_category(
             except (json.JSONDecodeError, TypeError):
                 parsed[k] = v
 
+        # Debug log: write raw + parsed data to logs/
+        _write_category_log(
+            package_name=package_name,
+            category=category,
+            raw_accumulated=dict(accumulated_content),
+            parsed_data=parsed,
+            sources=unique_sources,
+        )
+
         await event_queue.put(
             f'data: {json.dumps({"type": "category_complete", "category": category, "data": parsed, "sources": unique_sources})}\n\n'
         )
@@ -109,6 +154,7 @@ async def run_library_research(
                 output_schema=cfg["output_schema"],
                 api_key=api_key,
                 event_queue=event_queue,
+                package_name=package_name,
             )
         )
         async_tasks.append(task)

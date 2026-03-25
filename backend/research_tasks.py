@@ -84,7 +84,13 @@ def get_research_tasks(package_name: str, ecosystem: Optional[str] = None) -> Di
                 "properties": {
                     "known_cves": {
                         "type": "string",
-                        "description": "List of known CVEs with their IDs, severity ratings, and brief descriptions. Say 'No known CVEs' if none found.",
+                        "description": (
+                            "JSON array of known CVE objects. Each object has keys: "
+                            "\"id\" (string, CVE ID like \"CVE-2024-1234\"), "
+                            "\"severity\" (string, one of: \"critical\", \"high\", \"medium\", \"low\"), "
+                            "\"description\" (string, 1-2 sentence explanation of the vulnerability). "
+                            "Return \"[]\" if no known CVEs found."
+                        ),
                     },
                     "advisories": {
                         "type": "string",
@@ -100,7 +106,14 @@ def get_research_tasks(package_name: str, ecosystem: Optional[str] = None) -> Di
                     },
                     "security_practices": {
                         "type": "string",
-                        "description": "Whether the project has: SECURITY.md, signed releases, 2FA enforcement, responsible disclosure process, automated vulnerability scanning",
+                        "description": (
+                            "JSON array of security practice objects. Each object has keys: "
+                            "\"practice\" (string, e.g. \"SECURITY.md\", \"Signed releases\", \"2FA enforcement\", "
+                            "\"Responsible disclosure\", \"Automated scanning\"), "
+                            "\"status\" (string, one of: \"yes\", \"no\", \"unknown\"), "
+                            "\"detail\" (string, optional brief note). "
+                            "Return at least 4-5 common practices."
+                        ),
                     },
                     "summary": {
                         "type": "string",
@@ -164,7 +177,13 @@ def get_research_tasks(package_name: str, ecosystem: Optional[str] = None) -> Di
                 "properties": {
                     "competing_libraries": {
                         "type": "string",
-                        "description": "List of main alternative libraries that solve the same problem. For each, include name, brief description, and how it differs.",
+                        "description": (
+                            "JSON array of competing library objects. Each object has keys: "
+                            "\"name\" (string, library name), "
+                            "\"description\" (string, 1-2 sentence description of what it does), "
+                            "\"differentiator\" (string, how it differs from " + package_name + " — key strengths or trade-offs). "
+                            "List the top 3-6 alternatives, most popular first."
+                        ),
                     },
                     "comparison_highlights": {
                         "type": "string",
@@ -198,6 +217,10 @@ def get_research_tasks(package_name: str, ecosystem: Optional[str] = None) -> Di
             ),
             "output_schema": {
                 "properties": {
+                    "sentiment_rating": {
+                        "type": "string",
+                        "description": "Overall sentiment as a single word: \"positive\", \"mixed\", or \"negative\"",
+                    },
                     "sentiment": {
                         "type": "string",
                         "description": "Overall developer sentiment from HN, Reddit, Twitter/X, and forums. Is the library beloved, controversial, or divisive? Include specific examples of praise and criticism.",
@@ -208,11 +231,19 @@ def get_research_tasks(package_name: str, ecosystem: Optional[str] = None) -> Di
                     },
                     "common_complaints": {
                         "type": "string",
-                        "description": "Recurring pain points, frustrations, or criticisms developers report about this library",
+                        "description": (
+                            "JSON array of strings. Each string is a recurring pain point or frustration "
+                            "developers report about this library. List 3-6 items. "
+                            "Return \"[]\" if no significant complaints found."
+                        ),
                     },
                     "notable_users": {
                         "type": "string",
-                        "description": "Notable companies, projects, or frameworks that use this library in production. Include specific examples if available.",
+                        "description": (
+                            "JSON array of strings. Each string is a notable company, project, or framework "
+                            "that uses this library in production. List 4-8 items. "
+                            "Return \"[]\" if no notable users found."
+                        ),
                     },
                     "summary": {
                         "type": "string",

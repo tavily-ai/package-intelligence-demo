@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import FormattedText from "./FormattedText";
 import InfoBlock from "./InfoBlock";
 
@@ -5,7 +6,42 @@ interface Props {
   data: Record<string, any>;
 }
 
+interface Alternative {
+  name: string;
+  description: string;
+  differentiator: string;
+}
+
+function parseAlternatives(raw: any): Alternative[] | null {
+  if (Array.isArray(raw)) return raw;
+  if (typeof raw === "string") {
+    try { const parsed = JSON.parse(raw); if (Array.isArray(parsed)) return parsed; } catch {}
+  }
+  return null;
+}
+
+function AlternativeCard({ alt }: { alt: Alternative }) {
+  return (
+    <div className="p-3 rounded-lg glass-subtle">
+      <div className="flex items-center gap-2 mb-1.5">
+        <span className="font-mono text-[14px] text-ink-100 font-semibold">{alt.name}</span>
+      </div>
+      {alt.description && (
+        <p className="text-[13px] text-ink-300 leading-relaxed mb-2">{alt.description}</p>
+      )}
+      {alt.differentiator && (
+        <div className="flex items-start gap-1.5 pt-1.5" style={{ borderTop: "1px solid rgba(255,255,255,0.1)" }}>
+          <ArrowRight className="w-3 h-3 text-accent-400 shrink-0 mt-0.5" />
+          <p className="text-[12px] text-ink-400 leading-relaxed">{alt.differentiator}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Alternatives({ data }: Props) {
+  const alternatives = parseAlternatives(data.competing_libraries);
+
   return (
     <div className="space-y-4">
       {data.summary && (
@@ -14,8 +50,21 @@ export default function Alternatives({ data }: Props) {
         </div>
       )}
 
+      {/* Competing libraries — cards or fallback */}
+      {alternatives !== null && alternatives.length > 0 ? (
+        <div>
+          <p className="text-[11px] text-ink-500 uppercase tracking-wider font-medium mb-2">
+            Alternatives ({alternatives.length})
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+            {alternatives.map((alt, i) => <AlternativeCard key={i} alt={alt} />)}
+          </div>
+        </div>
+      ) : (
+        <InfoBlock label="Competing Libraries" value={typeof data.competing_libraries === "string" ? data.competing_libraries : undefined} />
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-        <InfoBlock label="Competing Libraries" value={data.competing_libraries} />
         <InfoBlock label="Comparison Highlights" value={data.comparison_highlights} />
         <InfoBlock label="Benchmarks" value={data.benchmarks} />
         <InfoBlock label="Feature Gaps" value={data.feature_gaps} />

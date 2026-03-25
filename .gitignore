@@ -12,6 +12,9 @@ node_modules/
 # Environment
 .env
 
+# Debug logs
+logs/
+
 # OS
 .DS_Store
 Thumbs.db
