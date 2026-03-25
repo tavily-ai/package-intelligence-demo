@@ -10,7 +10,9 @@ def _ecosystem_clause(ecosystem: Optional[str]) -> str:
     return f" (from the {ecosystem} ecosystem)"
 
 
-def get_research_tasks(package_name: str, ecosystem: Optional[str] = None) -> Dict[str, Dict[str, Any]]:
+def get_research_tasks(
+    package_name: str, ecosystem: Optional[str] = None
+) -> Dict[str, Dict[str, Any]]:
     """
     Return the 6 research category configs, each with a query and output_schema
     for the Tavily Research API.
@@ -114,11 +116,26 @@ def get_research_tasks(package_name: str, ecosystem: Optional[str] = None) -> Di
                         "items": {
                             "type": "object",
                             "properties": {
-                                "id": {"type": "string", "description": "CVE ID (e.g. 'CVE-2024-1234')"},
-                                "severity": {"type": "string", "description": "One of: 'critical', 'high', 'medium', 'low'"},
-                                "description": {"type": "string", "description": "1-2 sentence explanation of the vulnerability"},
-                                "url": {"type": "string", "description": "Link to the NVD entry or GitHub Security Advisory page"},
-                                "patched_in": {"type": "string", "description": "Version that fixes this CVE (e.g. '1.2.3'), or 'unpatched'"},
+                                "id": {
+                                    "type": "string",
+                                    "description": "CVE ID (e.g. 'CVE-2024-1234')",
+                                },
+                                "severity": {
+                                    "type": "string",
+                                    "description": "One of: 'critical', 'high', 'medium', 'low'",
+                                },
+                                "description": {
+                                    "type": "string",
+                                    "description": "1-2 sentence explanation of the vulnerability",
+                                },
+                                "url": {
+                                    "type": "string",
+                                    "description": "Link to the NVD entry or GitHub Security Advisory page",
+                                },
+                                "patched_in": {
+                                    "type": "string",
+                                    "description": "Version that fixes this CVE (e.g. '1.2.3'), or 'unpatched'",
+                                },
                             },
                         },
                     },
@@ -140,9 +157,18 @@ def get_research_tasks(package_name: str, ecosystem: Optional[str] = None) -> Di
                         "items": {
                             "type": "object",
                             "properties": {
-                                "practice": {"type": "string", "description": "Practice name (e.g. 'SECURITY.md', 'Signed releases', '2FA enforcement', 'Responsible disclosure', 'Automated scanning', 'Dependency pinning')"},
-                                "status": {"type": "string", "description": "One of: 'yes', 'no', 'unknown'"},
-                                "detail": {"type": "string", "description": "Optional brief note with evidence"},
+                                "practice": {
+                                    "type": "string",
+                                    "description": "Practice name (e.g. 'SECURITY.md', 'Signed releases', '2FA enforcement', 'Responsible disclosure', 'Automated scanning', 'Dependency pinning')",
+                                },
+                                "status": {
+                                    "type": "string",
+                                    "description": "One of: 'yes', 'no', 'unknown'",
+                                },
+                                "detail": {
+                                    "type": "string",
+                                    "description": "Optional brief note with evidence",
+                                },
                             },
                         },
                     },
@@ -232,11 +258,26 @@ def get_research_tasks(package_name: str, ecosystem: Optional[str] = None) -> Di
                         "items": {
                             "type": "object",
                             "properties": {
-                                "name": {"type": "string", "description": "Library name"},
-                                "url": {"type": "string", "description": "GitHub repo or homepage URL"},
-                                "stars": {"type": "string", "description": "Approximate GitHub stars (e.g. '45k', '8.2k')"},
-                                "description": {"type": "string", "description": "1-2 sentence description"},
-                                "differentiator": {"type": "string", "description": f"How it differs from {package_name} — key strengths or trade-offs"},
+                                "name": {
+                                    "type": "string",
+                                    "description": "Library name",
+                                },
+                                "url": {
+                                    "type": "string",
+                                    "description": "GitHub repo or homepage URL",
+                                },
+                                "stars": {
+                                    "type": "string",
+                                    "description": "Approximate GitHub stars (e.g. '45k', '8.2k')",
+                                },
+                                "description": {
+                                    "type": "string",
+                                    "description": "1-2 sentence description",
+                                },
+                                "differentiator": {
+                                    "type": "string",
+                                    "description": f"How it differs from {package_name} — key strengths or trade-offs",
+                                },
                             },
                         },
                     },
@@ -275,7 +316,7 @@ def get_research_tasks(package_name: str, ecosystem: Optional[str] = None) -> Di
                 "properties": {
                     "sentiment_rating": {
                         "type": "string",
-                        "description": "Overall sentiment as a single word: \"positive\", \"mixed\", or \"negative\"",
+                        "description": 'Overall sentiment as a single word: "positive", "mixed", or "negative"',
                     },
                     "sentiment": {
                         "type": "string",
@@ -291,19 +332,14 @@ def get_research_tasks(package_name: str, ecosystem: Optional[str] = None) -> Di
                         "items": {
                             "type": "object",
                             "properties": {
-                                "complaint": {"type": "string", "description": "The pain point or frustration"},
-                                "source_url": {"type": "string", "description": "URL to HN/Reddit/forum discussion, or empty string if unavailable"},
-                            },
-                        },
-                    },
-                    "notable_users": {
-                        "type": "array",
-                        "description": "Notable companies or projects using this library in production. 4-8 items. Empty array if none.",
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "name": {"type": "string", "description": "Company or project name"},
-                                "url": {"type": "string", "description": "URL to blog post, case study, or announcement confirming usage, or empty string if unavailable"},
+                                "complaint": {
+                                    "type": "string",
+                                    "description": "The pain point or frustration",
+                                },
+                                "source_url": {
+                                    "type": "string",
+                                    "description": "URL to HN/Reddit/forum discussion, or empty string if unavailable",
+                                },
                             },
                         },
                     },

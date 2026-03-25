@@ -66,7 +66,6 @@ class CommunityData(BaseModel):
     sentiment: Optional[str] = None
     migration_stories: Optional[str] = None
     common_complaints: Optional[str] = None
-    notable_users: Optional[str] = None
     summary: Optional[str] = None
 
 

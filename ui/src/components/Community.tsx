@@ -19,14 +19,14 @@ interface NotableUser {
 function toArray<T>(raw: any): T[] | null {
   if (Array.isArray(raw)) return raw;
   if (typeof raw === "string") {
-    try { const parsed = JSON.parse(raw); if (Array.isArray(parsed)) return parsed; } catch {}
+    try { const parsed = JSON.parse(raw); if (Array.isArray(parsed)) return parsed; } catch { }
   }
   return null;
 }
 
 const SENTIMENT_CONFIG: Record<string, { icon: React.ElementType; bg: string; text: string; border: string; label: string }> = {
   positive: { icon: ThumbsUp, bg: "bg-emerald-500/15", text: "text-emerald-400", border: "border-emerald-400/30", label: "Positive" },
-  mixed:    { icon: Scale, bg: "bg-yellow-500/15", text: "text-yellow-400", border: "border-yellow-400/30", label: "Mixed" },
+  mixed: { icon: Scale, bg: "bg-yellow-500/15", text: "text-yellow-400", border: "border-yellow-400/30", label: "Mixed" },
   negative: { icon: ThumbsDown, bg: "bg-red-500/15", text: "text-red-400", border: "border-red-400/30", label: "Negative" },
 };
 
@@ -46,7 +46,6 @@ function SentimentBadge({ rating }: { rating: string }) {
 
 export default function Community({ data }: Props) {
   const complaints = toArray<Complaint>(data.common_complaints);
-  const users = toArray<NotableUser>(data.notable_users);
   const sentimentRating = data.sentiment_rating;
 
   return (
@@ -91,39 +90,6 @@ export default function Community({ data }: Props) {
         </div>
       ) : (
         <InfoBlock label="Common Complaints" value={typeof data.common_complaints === "string" ? data.common_complaints : undefined} />
-      )}
-
-      {/* Notable users */}
-      {users !== null && users.length > 0 ? (
-        <div className="p-3 rounded-lg glass-subtle">
-          <p className="text-[11px] text-ink-500 uppercase tracking-wider font-medium mb-2">
-            Notable Users ({users.length})
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {users.map((u, i) => {
-              const name = typeof u === "string" ? u : u.name;
-              const url = typeof u === "object" ? u.url : undefined;
-              const content = (
-                <>
-                  <Building2 className="w-3 h-3 text-ink-500 shrink-0" />
-                  {name}
-                  {url && <ExternalLink className="w-2.5 h-2.5 text-ink-600 shrink-0" />}
-                </>
-              );
-              const cls = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/[0.06] border border-white/[0.08] text-[12px] text-ink-300 font-medium";
-              return url ? (
-                <a key={i} href={url} target="_blank" rel="noopener noreferrer"
-                  className={`${cls} hover:text-accent-400 hover:border-accent-400/30 transition-colors`}>
-                  {content}
-                </a>
-              ) : (
-                <span key={i} className={cls}>{content}</span>
-              );
-            })}
-          </div>
-        </div>
-      ) : (
-        <InfoBlock label="Notable Users" value={typeof data.notable_users === "string" ? data.notable_users : undefined} />
       )}
     </div>
   );
