@@ -45,7 +45,7 @@ function StatusDot({ status }: { status: string }) {
     return <AlertCircle className="w-3 h-3 text-red-500" />;
   if (status === "in_progress")
     return <Loader2 className="w-3 h-3 text-accent-500 animate-spin" />;
-  return <div className="w-1.5 h-1.5 rounded-full bg-ink-700" />;
+  return <div className="w-1.5 h-1.5 rounded-full bg-ink-500" />;
 }
 
 export default function ResultsDashboard({ categories, packageName, ecosystem, onNewSearch }: Props) {
@@ -121,7 +121,7 @@ export default function ResultsDashboard({ categories, packageName, ecosystem, o
                     ? "glass text-ink-100 -mb-px !border-b-transparent !rounded-b-none"
                     : isReady
                     ? "text-ink-400 hover:text-ink-200 hover:bg-white/20"
-                    : "text-ink-600 hover:text-ink-400 hover:bg-white/10"
+                    : "text-ink-500 hover:text-ink-400 hover:bg-white/10"
                 }
               `}
             >

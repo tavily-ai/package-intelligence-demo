@@ -55,20 +55,20 @@ export default function SearchForm({ onSearch, isLoading, onCancel }: Props) {
       <div className="flex flex-col sm:flex-row gap-3">
         {/* Package name input */}
         <div className="relative flex-1">
-          <Package className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-600" />
+          <Package className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-400 z-10" />
           <input
             type="text"
             value={packageName}
             onChange={(e) => setPackageName(e.target.value)}
             placeholder="Package name (e.g. zod, LangChain, tokio)"
-            className="w-full pl-11 pr-4 py-3.5 glass-input rounded-xl text-ink-100 placeholder:text-ink-600 font-body text-[15px] focus:outline-none focus:border-accent-400 focus:ring-1 focus:ring-accent-400/30 transition-all"
+            className="w-full pl-11 pr-4 py-3.5 glass-input rounded-xl text-ink-100 placeholder:text-ink-500 font-body text-[15px] focus:outline-none focus:border-accent-400 focus:ring-1 focus:ring-accent-400/30 transition-all"
             disabled={isLoading}
           />
         </div>
 
         {/* Ecosystem dropdown */}
         <div className="relative sm:w-52">
-          <Layers className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-600 pointer-events-none" />
+          <Layers className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-400 pointer-events-none z-10" />
           <select
             value={ecosystem}
             onChange={(e) => setEcosystem(e.target.value)}
@@ -101,7 +101,7 @@ export default function SearchForm({ onSearch, isLoading, onCancel }: Props) {
             className={`px-8 py-3.5 rounded-xl font-semibold text-[15px] transition-all duration-300 shrink-0 ${
               packageName.trim()
                 ? "glass-button-active text-ink-200"
-                : "glass-input text-ink-600 cursor-default"
+                : "glass-input text-ink-500 cursor-default"
             }`}
           >
             Analyze
@@ -124,7 +124,7 @@ export default function SearchForm({ onSearch, isLoading, onCancel }: Props) {
               className="px-2.5 py-1 rounded-lg text-[12px] font-mono text-ink-400 hover:text-ink-200 glass-subtle hover:bg-white/20 transition-all cursor-pointer"
             >
               {ex.label || ex.name}
-              <span className="text-ink-600 ml-1 text-[10px]">{ex.ecosystem}</span>
+              <span className="text-ink-500 ml-1 text-[10px]">{ex.ecosystem}</span>
             </button>
           ))}
         </div>

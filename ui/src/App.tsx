@@ -233,7 +233,7 @@ export default function App() {
 
         {/* Powered by Tavily */}
         <div className="mt-12 mb-4 text-center">
-          <span className="text-[11px] text-ink-600 font-medium tracking-wide">
+          <span className="text-[11px] text-ink-500 font-medium tracking-wide">
             Powered by{" "}
             <a
               href="https://tavily.com"

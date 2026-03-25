@@ -32,7 +32,7 @@ function StatusIcon({ status }: { status: CategoryStatus }) {
     return <AlertCircle className="w-3.5 h-3.5 text-red-500" />;
   if (status === "in_progress")
     return <Loader2 className="w-3.5 h-3.5 text-accent-500 animate-spin" />;
-  return <div className="w-2 h-2 rounded-full bg-ink-700" />;
+  return <div className="w-2 h-2 rounded-full bg-ink-500" />;
 }
 
 interface Props {
