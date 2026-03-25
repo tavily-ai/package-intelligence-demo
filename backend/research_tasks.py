@@ -95,7 +95,7 @@ def get_research_tasks(
         "security": {
             "query": (
                 f"As of {today}, research the security posture of the open-source library {package_name}{eco}. "
-                f"Focus on the most recent 12 months. "
+                f"Focus on the most recent 6 - 12 months. Do not include CVEs that are older than 12 months."
                 f"Find: known CVEs and their severity (critical, high, medium, low), the NVD or GitHub advisory URL for each, "
                 f"and which version patched each vulnerability. "
                 f"Research any history of supply-chain attacks or compromised releases, "
@@ -119,6 +119,10 @@ def get_research_tasks(
                                 "id": {
                                     "type": "string",
                                     "description": "CVE ID (e.g. 'CVE-2024-1234')",
+                                },
+                                "published_date": {
+                                    "type": "string",
+                                    "description": "Month and year the CVE was published, to help with sorting (e.g. 'January 2024')",
                                 },
                                 "severity": {
                                     "type": "string",

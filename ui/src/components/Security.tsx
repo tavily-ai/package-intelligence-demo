@@ -8,6 +8,7 @@ interface Props {
 
 interface CVE {
   id: string;
+  published_date: string;
   severity: string;
   description: string;
   url?: string;
@@ -122,7 +123,7 @@ export default function Security({ data }: Props) {
               Known CVEs ({cves.length})
             </p>
             <div className="space-y-2">
-              {cves.map((cve, i) => <CVECard key={i} cve={cve} />)}
+              {cves.sort((a, b) => a.published_date.localeCompare(b.published_date)).map((cve, i) => <CVECard key={i} cve={cve} />)}
             </div>
           </div>
         ) : (

@@ -1,4 +1,4 @@
-"""Event handler for underwriting research streams — adds category tagging."""
+"""Event handler for research streams — translates Tavily SSE deltas into frontend events."""
 
 import json
 import logging
@@ -26,7 +26,7 @@ def process_stream_event(
 
     delta = event_data["choices"][0].get("delta", {})
 
-    # --- tool calls (Planning / WebSearch / Generating) ---
+    # --- tool calls (Planning / WebSearch / Reflection / Generating) ---
     if "tool_calls" in delta:
         tool_calls = delta["tool_calls"]
         if tool_calls.get("type") == "tool_call":
@@ -35,12 +35,14 @@ def process_stream_event(
                 queries = tc.get("queries", [])
 
                 if tool_name == "Planning":
-                    yield f'data: {json.dumps({"type": "progress", "category": category, "message": "Planning research strategy..."})}\n\n'
+                    yield _sse(category, "progress", phase="planning", message="Planning research strategy...")
                 elif tool_name == "WebSearch":
                     n = len(queries) if queries else 0
-                    yield f'data: {json.dumps({"type": "progress", "category": category, "message": f"Searching the web ({n} queries)..."})}\n\n'
+                    yield _sse(category, "progress", phase="searching", message=f"Searching the web ({n} queries)...", queries=queries)
+                elif tool_name == "Reflection":
+                    yield _sse(category, "progress", phase="analyzing", message="Analyzing findings...")
                 elif tool_name == "Generating":
-                    yield f'data: {json.dumps({"type": "progress", "category": category, "message": "Generating research report..."})}\n\n'
+                    yield _sse(category, "progress", phase="generating", message="Generating report...")
 
         elif tool_calls.get("type") == "tool_response":
             for tr in tool_calls.get("tool_response", []):
@@ -51,7 +53,7 @@ def process_stream_event(
                         for s in sources
                     ]
                     all_sources.extend(sources)
-                    yield f'data: {json.dumps({"type": "sources_found", "category": category, "sources": sources_data})}\n\n'
+                    yield f'data: {json.dumps({"type": "sources_found", "category": category, "sources": sources_data, "total_sources": len(all_sources)})}\n\n'
 
     # --- content (structured output from output_schema) ---
     if "content" in delta:
@@ -63,11 +65,15 @@ def process_stream_event(
                 if isinstance(value, str):
                     accumulated_content[key] += value
                 else:
-                    # Arrays/objects arrive as native Python types from Tavily;
-                    # serialize to JSON so the accumulator stays valid JSON-parseable.
                     accumulated_content[key] += json.dumps(value, ensure_ascii=False)
 
     # --- final sources list ---
     if "sources" in delta:
         final_sources = delta["sources"]
         all_sources.extend(final_sources)
+
+
+def _sse(category: str, event_type: str, **kwargs) -> str:
+    """Build an SSE data line."""
+    payload = {"type": event_type, "category": category, **kwargs}
+    return f"data: {json.dumps(payload)}\n\n"

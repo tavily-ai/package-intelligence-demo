@@ -55,17 +55,31 @@ export default function ResultsDashboard({ categories, packageName, ecosystem, o
   const [activeTab, setActiveTab] = useState<CategoryKey>("overview");
   const prevCompletedRef = useRef<Set<CategoryKey>>(new Set());
 
-  // Auto-switch to the latest completed tab as results stream in
+  // Auto-switch logic:
+  // 1. When a category completes, switch to it
+  // 2. If nothing completed yet, switch to the first in_progress tab
   useEffect(() => {
     const prevCompleted = prevCompletedRef.current;
+    let switchedToComplete = false;
     for (const tab of TABS) {
       const state = categories[tab.key];
       if (state.status === "completed" && !prevCompleted.has(tab.key)) {
         setActiveTab(tab.key);
         prevCompleted.add(tab.key);
+        switchedToComplete = true;
       }
     }
-  }, [categories]);
+    // If nothing new completed, and the active tab is still pending, switch to first active
+    if (!switchedToComplete) {
+      const currentState = categories[activeTab];
+      if (currentState.status === "pending") {
+        const firstActive = TABS.find((t) => categories[t.key].status === "in_progress");
+        if (firstActive) {
+          setActiveTab(firstActive.key);
+        }
+      }
+    }
+  }, [categories, activeTab]);
 
   const completedCount = Object.values(categories).filter(
     (c) => c.status === "completed"
