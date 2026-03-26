@@ -11,6 +11,7 @@ from typing import AsyncGenerator, Dict, Any, List, Optional
 from .tavily_stream import stream_tavily_research
 from .event_handler import process_stream_event
 from ..research_tasks import get_research_tasks
+from ..github_enrichment import gather_github_enrichment
 
 logger = logging.getLogger(__name__)
 
@@ -62,6 +63,7 @@ CATEGORY_LABELS = {
     "alternatives": "Alternatives & Comparison",
     "community": "Community & Adoption",
     "licensing": "Licensing & Compliance",
+    "github_data": "GitHub metrics (API)",
 }
 
 
@@ -140,7 +142,7 @@ async def run_library_research(
     """
     tasks_config = get_research_tasks(package_name, ecosystem)
 
-    # Start event
+    # Start event (includes Tavily lanes + post-processed GitHub API section)
     yield f'data: {json.dumps({"type": "start", "categories": list(CATEGORY_LABELS.values()), "package_name": package_name})}\n\n'
 
     event_queue: asyncio.Queue = asyncio.Queue()
@@ -209,6 +211,29 @@ async def run_library_research(
 
     # Wait for all tasks
     await asyncio.gather(*async_tasks, return_exceptions=True)
+
+    # Deterministic GitHub REST enrichment (primary repo + competitor repos from Tavily output)
+    github_token = os.getenv("GITHUB_TOKEN") or os.getenv("GITHUB_API_TOKEN")
+    ov = completed_categories.get("overview") or {}
+    alt = completed_categories.get("alternatives") or {}
+    yield f'data: {json.dumps({"type": "progress", "category": "github_data", "message": "Fetching repository data from GitHub…", "phase": "searching"})}\n\n'
+    try:
+        gh_payload, gh_sources = await gather_github_enrichment(ov, alt, github_token)
+        completed_categories["github_data"] = gh_payload
+        all_category_sources["github_data"] = gh_sources
+        yield f'data: {json.dumps({"type": "category_complete", "category": "github_data", "data": gh_payload, "sources": gh_sources})}\n\n'
+    except Exception as e:
+        logger.error("GitHub enrichment failed: %s", e)
+        err_payload = {
+            "primary": None,
+            "competitors": [],
+            "used_token": bool(github_token and github_token.strip()),
+            "note": "",
+            "error": str(e),
+        }
+        completed_categories["github_data"] = err_payload
+        all_category_sources["github_data"] = []
+        yield f'data: {json.dumps({"type": "category_complete", "category": "github_data", "data": err_payload, "sources": []})}\n\n'
 
     # Final complete event with all data
     yield f'data: {json.dumps({"type": "complete", "data": {"package_name": package_name, "ecosystem": ecosystem, **completed_categories}, "sources": all_category_sources})}\n\n'

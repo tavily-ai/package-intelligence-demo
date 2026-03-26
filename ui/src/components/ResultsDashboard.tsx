@@ -7,6 +7,7 @@ import {
   ArrowLeftRight,
   Users,
   Scale,
+  Github,
   Check,
   AlertCircle,
   Loader2,
@@ -21,6 +22,7 @@ import Maintenance from "./Maintenance";
 import Alternatives from "./Alternatives";
 import Community from "./Community";
 import Licensing from "./Licensing";
+import GitHubMetrics from "./GitHubMetrics";
 
 interface Props {
   categories: CategoriesState;
@@ -40,6 +42,7 @@ const TABS: {
   { key: "alternatives", icon: ArrowLeftRight, component: Alternatives },
   { key: "community", icon: Users, component: Community },
   { key: "licensing", icon: Scale, component: Licensing },
+  { key: "github_data", icon: Github, component: GitHubMetrics },
 ];
 
 function isHttpUrl(s: string) {

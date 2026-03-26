@@ -6,6 +6,7 @@ import {
   ArrowLeftRight,
   Users,
   Scale,
+  Github,
   Check,
   AlertCircle,
   Loader2,
@@ -30,6 +31,7 @@ const CATEGORY_ICONS: Record<CategoryKey, React.ElementType> = {
   alternatives: ArrowLeftRight,
   community: Users,
   licensing: Scale,
+  github_data: Github,
 };
 
 const PHASE_CONFIG: Record<ResearchPhase, { icon: React.ElementType; label: string; color: string }> = {
@@ -84,7 +86,7 @@ export default function ProgressTracker({ categories, packageName }: Props) {
       </div>
 
       {/* Compact category cards — fixed height, no query/source details */}
-      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-2">
         {CATEGORY_ORDER.map((key, i) => {
           const cat = categories[key];
           const Icon = CATEGORY_ICONS[key];

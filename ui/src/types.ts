@@ -10,7 +10,8 @@ export type CategoryKey =
   | "maintenance"
   | "alternatives"
   | "community"
-  | "licensing";
+  | "licensing"
+  | "github_data";
 
 export type CategoryStatus = "pending" | "in_progress" | "completed" | "error";
 
@@ -34,6 +35,7 @@ export const CATEGORY_LABELS: Record<CategoryKey, string> = {
   alternatives: "Alternatives & Comparison",
   community: "Community & Adoption",
   licensing: "Licensing & Compliance",
+  github_data: "GitHub metrics (API)",
 };
 
 export const CATEGORY_ORDER: CategoryKey[] = [
@@ -43,6 +45,7 @@ export const CATEGORY_ORDER: CategoryKey[] = [
   "alternatives",
   "community",
   "licensing",
+  "github_data",
 ];
 
 export const PHASE_LABELS: Record<ResearchPhase, string> = {
