@@ -13,6 +13,7 @@ logger = logging.getLogger(__name__)
 
 GITHUB_API = "https://api.github.com"
 MAX_COMPETITORS = 6
+RECENT_COMMITS = 18
 REQUEST_TIMEOUT = 25.0
 
 _REPO_PATH = re.compile(
@@ -97,6 +98,50 @@ async def _fetch_repo(
     }
 
 
+async def _fetch_recent_commits(
+    client: httpx.AsyncClient,
+    owner: str,
+    repo: str,
+    token: Optional[str],
+    limit: int = RECENT_COMMITS,
+) -> List[Dict[str, Any]]:
+    """Latest commits on the default branch (best-effort)."""
+    lim = max(1, min(limit, 100))
+    try:
+        r = await client.get(
+            f"{GITHUB_API}/repos/{owner}/{repo}/commits",
+            params={"per_page": lim},
+            headers=_headers(token),
+        )
+        if r.status_code != 200:
+            return []
+        out: List[Dict[str, Any]] = []
+        for c in r.json():
+            if not isinstance(c, dict):
+                continue
+            commit = c.get("commit") or {}
+            msg = (commit.get("message") or "").strip().split("\n")[0][:140]
+            c_author = commit.get("author") or {}
+            author_name = (c_author.get("name") or "").strip() or "unknown"
+            date = (c_author.get("date") or "").strip()
+            sha = (c.get("sha") or "")[:7]
+            url = (c.get("html_url") or "").strip()
+            if sha or msg:
+                out.append(
+                    {
+                        "sha": sha,
+                        "message": msg,
+                        "author": author_name,
+                        "date": date,
+                        "url": url,
+                    }
+                )
+        return out
+    except Exception:
+        logger.exception("Failed to list commits for %s/%s", owner, repo)
+        return []
+
+
 async def gather_github_enrichment(
     overview_data: Dict[str, Any],
     alternatives_data: Dict[str, Any],
@@ -160,14 +205,15 @@ async def gather_github_enrichment(
 
     primary_out: Optional[Dict[str, Any]] = None
     competitors_out: List[Dict[str, Any]] = []
+    recent_commits: List[Dict[str, Any]] = []
 
     if not primary_slugs and not competitor_jobs:
         return (
             {
                 "primary": None,
                 "competitors": [],
+                "recent_commits": [],
                 "used_token": bool(token and token.strip()),
-                "note": "No GitHub repository URLs were found in the overview or alternatives sections.",
             },
             [],
         )
@@ -178,6 +224,8 @@ async def gather_github_enrichment(
                 primary_out = await _fetch_repo(client, o, r, token)
                 if "error" in primary_out:
                     primary_out["label"] = "Primary (from report)"
+                else:
+                    recent_commits = await _fetch_recent_commits(client, o, r, token)
             except httpx.HTTPStatusError as e:
                 logger.warning("GitHub API error for %s/%s: %s", o, r, e)
                 primary_out = {
@@ -224,18 +272,12 @@ async def gather_github_enrichment(
                     }
                 )
 
-    note_parts: List[str] = []
-    if not (token and token.strip()):
-        note_parts.append(
-            "Unauthenticated GitHub requests are rate-limited (60/hr). Set GITHUB_TOKEN for higher limits."
-        )
-
     return (
         {
             "primary": primary_out,
             "competitors": competitors_out,
+            "recent_commits": recent_commits,
             "used_token": bool(token and token.strip()),
-            "note": " ".join(note_parts) if note_parts else "",
         },
         sources,
     )

@@ -63,7 +63,6 @@ CATEGORY_LABELS = {
     "alternatives": "Alternatives & Comparison",
     "community": "Community & Adoption",
     "licensing": "Licensing & Compliance",
-    "github_data": "GitHub metrics (API)",
 }
 
 
@@ -142,7 +141,7 @@ async def run_library_research(
     """
     tasks_config = get_research_tasks(package_name, ecosystem)
 
-    # Start event (includes Tavily lanes + post-processed GitHub API section)
+    # Start event
     yield f'data: {json.dumps({"type": "start", "categories": list(CATEGORY_LABELS.values()), "package_name": package_name})}\n\n'
 
     event_queue: asyncio.Queue = asyncio.Queue()
@@ -216,7 +215,6 @@ async def run_library_research(
     github_token = os.getenv("GITHUB_TOKEN") or os.getenv("GITHUB_API_TOKEN")
     ov = completed_categories.get("overview") or {}
     alt = completed_categories.get("alternatives") or {}
-    yield f'data: {json.dumps({"type": "progress", "category": "github_data", "message": "Fetching repository data from GitHub…", "phase": "searching"})}\n\n'
     try:
         gh_payload, gh_sources = await gather_github_enrichment(ov, alt, github_token)
         completed_categories["github_data"] = gh_payload
@@ -227,8 +225,8 @@ async def run_library_research(
         err_payload = {
             "primary": None,
             "competitors": [],
+            "recent_commits": [],
             "used_token": bool(github_token and github_token.strip()),
-            "note": "",
             "error": str(e),
         }
         completed_categories["github_data"] = err_payload

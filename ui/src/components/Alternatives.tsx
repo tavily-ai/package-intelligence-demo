@@ -1,4 +1,4 @@
-import { ArrowRight, Star, ExternalLink } from "lucide-react";
+import { ArrowRight, Star, ExternalLink, GitFork, CircleDot } from "lucide-react";
 import FormattedText from "./FormattedText";
 import InfoBlock from "./InfoBlock";
 
@@ -12,6 +12,9 @@ interface Alternative {
   stars?: string;
   description: string;
   differentiator: string;
+  repo_forks?: number;
+  repo_open_issues?: number;
+  repo_last_push?: string;
 }
 
 function toArray<T>(raw: any): T[] | null {
@@ -23,6 +26,11 @@ function toArray<T>(raw: any): T[] | null {
 }
 
 function AlternativeCard({ alt }: { alt: Alternative }) {
+  const hasMeta =
+    alt.repo_forks != null ||
+    alt.repo_open_issues != null ||
+    (alt.repo_last_push && alt.repo_last_push.length > 0);
+
   return (
     <div className="p-3 rounded-lg glass-subtle">
       <div className="flex items-center gap-2 mb-1.5 flex-wrap">
@@ -42,6 +50,23 @@ function AlternativeCard({ alt }: { alt: Alternative }) {
           </span>
         )}
       </div>
+      {hasMeta && (
+        <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-ink-500 font-mono mb-2">
+          {alt.repo_forks != null && (
+            <span className="inline-flex items-center gap-1">
+              <GitFork className="w-3 h-3" />
+              {alt.repo_forks.toLocaleString()}
+            </span>
+          )}
+          {alt.repo_open_issues != null && (
+            <span className="inline-flex items-center gap-1">
+              <CircleDot className="w-3 h-3" />
+              {alt.repo_open_issues.toLocaleString()}
+            </span>
+          )}
+          {alt.repo_last_push ? <span>{alt.repo_last_push}</span> : null}
+        </div>
+      )}
       {alt.description && (
         <p className="text-[13px] text-ink-300 leading-relaxed mb-2">{alt.description}</p>
       )}
@@ -66,7 +91,6 @@ export default function Alternatives({ data }: Props) {
         </div>
       )}
 
-      {/* Competing libraries cards */}
       {alternatives !== null && alternatives.length > 0 ? (
         <div>
           <p className="text-[11px] text-ink-500 uppercase tracking-wider font-medium mb-2">
