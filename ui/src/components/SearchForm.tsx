@@ -14,9 +14,9 @@ const ECOSYSTEMS = [
 ];
 
 const EXAMPLES: { name: string; ecosystem: string; label?: string }[] = [
+  { name: "openclaw", ecosystem: "npm", label: "openclaw" },
   { name: "zod", ecosystem: "npm" },
   { name: "LangChain", ecosystem: "PyPI" },
-  { name: "left-pad", ecosystem: "npm", label: "left-pad" },
   { name: "tokio", ecosystem: "crates.io" },
   { name: "FastAPI", ecosystem: "PyPI" },
 ];

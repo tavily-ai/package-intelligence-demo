@@ -66,18 +66,23 @@ export default function Overview({ data }: Props) {
       <dl className="grid min-w-0 grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
         <HttpLinkField label="Repository" href={data.repo_url} />
         <HttpLinkField label="Package registry" href={data.registry_url} />
+        <HttpLinkField label="Homepage / docs" href={data.homepage_url} />
         <Field label="Maintainers" value={data.maintainers} />
-        <Field label="Stars / Downloads" value={data.stars_downloads} />
-        <Field label="Current Version" value={data.current_version} />
-        <Field label="Release Cadence" value={data.release_cadence} />
+        <Field label="Stars & registry activity" value={data.stars_downloads} />
+        <Field label="Current version" value={data.current_version} />
+        <Field label="Release cadence" value={data.release_cadence} />
         <Field label="License" value={data.license} />
-        <Field label="Language / Runtime" value={data.language_runtime} />
+        <Field label="Languages" value={data.language_runtime} />
+        <Field label="Forks" value={data.repo_forks} />
+        <Field label="Open issues" value={data.repo_open_issues} />
+        <Field label="Last push" value={data.repo_last_push} />
+        <Field label="Topics" value={data.repo_topics} />
       </dl>
 
       {data.funding && (
         <div className="pt-1">
           <dt className="text-[11px] text-ink-500 uppercase tracking-wider font-medium mb-1.5">
-            Funding & Sponsorship
+            Funding & sponsorship
           </dt>
           <dd className="glass-subtle rounded-lg px-3.5 py-2.5">
             <FormattedText text={data.funding} className="text-ink-300" />

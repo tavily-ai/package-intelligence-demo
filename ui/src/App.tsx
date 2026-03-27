@@ -9,6 +9,7 @@ import {
   CategoryKey,
   initialCategoriesState,
 } from "./types";
+import { mergeGithubEnrichment } from "./mergeGithubEnrichment";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
@@ -88,14 +89,16 @@ export default function App() {
   );
 
   const handleEvent = useCallback((event: any) => {
-    const cat = event.category as CategoryKey | undefined;
+    const rawCat = event.category as string | undefined;
 
     switch (event.type) {
       case "start":
         break;
 
       case "progress":
-        if (cat) {
+        if (rawCat === "github_data") break;
+        if (rawCat) {
+          const cat = rawCat as CategoryKey;
           setCategories((prev) => ({
             ...prev,
             [cat]: {
@@ -112,7 +115,9 @@ export default function App() {
         break;
 
       case "sources_found":
-        if (cat) {
+        if (rawCat === "github_data") break;
+        if (rawCat) {
+          const cat = rawCat as CategoryKey;
           setCategories((prev) => ({
             ...prev,
             [cat]: {
@@ -127,7 +132,15 @@ export default function App() {
         break;
 
       case "category_complete":
-        if (cat) {
+        if (rawCat === "github_data") {
+          setCategories((prev) =>
+            mergeGithubEnrichment(prev, event.data || {}, event.sources || [])
+          );
+          setHasResults(true);
+          break;
+        }
+        if (rawCat) {
+          const cat = rawCat as CategoryKey;
           setCategories((prev) => ({
             ...prev,
             [cat]: {
@@ -144,7 +157,8 @@ export default function App() {
         break;
 
       case "error":
-        if (cat) {
+        if (rawCat && rawCat !== "github_data") {
+          const cat = rawCat as CategoryKey;
           setCategories((prev) => ({
             ...prev,
             [cat]: {
