@@ -2,6 +2,10 @@
 
 An AI-powered open-source library research tool built with [Tavily](https://tavily.com). Enter a package name and get a structured intelligence report streamed in real time — covering overview & maturity, security, maintenance health, alternatives, community sentiment, and licensing & compliance.
 
+## Demo
+
+[![Library Intelligence Report Demo](https://img.youtube.com/vi/BpYUSjbdpUI/maxresdefault.jpg)](https://www.youtube.com/watch?v=BpYUSjbdpUI)
+
 ## Getting Started
 
 ### 1. Clone and configure environment
